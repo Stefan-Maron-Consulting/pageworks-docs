@@ -1021,7 +1021,8 @@ they work identically on the default Helvetica path and on custom fonts:
 | Property | Values | Effect |
 |---|---|---|
 | `letter-spacing` | `<n>pt`, −2 to +20 (negative = tighter tracking) | Added per-inter-glyph advance — a first-class input to wrap points, column widths, and pagination, not a cosmetic overlay |
-| `text-transform` | `uppercase`, `none` (default) | `uppercase` applies invariant-culture uppercasing to the bound/literal text content at render time — the dataset value itself is never rewritten, so the same binding can render both cased and uppercase from a single source. Cyrillic and Greek uppercase deterministically under invariant-culture rules. `lowercase`/`capitalize` are not supported. |
+| `text-transform` | `uppercase`, `none` (default) | `uppercase` applies invariant-culture uppercasing to the bound/literal text content at render time — the dataset value itself is never rewritten, so the same binding can render both cased and uppercase from a single source. The result is the same in every user language and region. `lowercase`/`capitalize` are not supported. |
+| `text-transform` letters covered | `uppercase` | Basic Latin, the Latin-1 letters (including `ÿ` to `Ÿ`), all of Latin Extended-A (for example `ń`, `ł`, `ž`, `ő`, `ș`, `ț`), Greek and Coptic with accents kept (`ά` prints as `Ά`), Cyrillic (including Ukrainian `ґ` to `Ґ`). Letters with no single-letter capital: `ß` prints as `SS` (a line with `ß` is measured and aligned with the two letters), `ſ` prints as `S`, and `ı` prints as `I`. `ĸ`, `ŉ`, `ΐ`, `ΰ` and the micro sign `µ` stay as they are. Polytonic Greek (U+1F00 and above) and Cyrillic Extended (U+0460 and above) are not covered. |
 | `line-height` | unitless multiplier, 1.0–2.5 (default 1.4) | Vertical line spacing for text-bearing block elements — replaces the previous fixed `1.4` constant as the default when unspecified, and is a first-class input to block-height measurement |
 
 ```xml
