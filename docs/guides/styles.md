@@ -34,9 +34,13 @@ that property.
 ### (b) A document-local `<style>` block
 
 Define classes once at the top of a template and apply them by name below. The `<style>` element
-**must be a direct child of the template root** (alongside where `<style-sheets>` sits) — a
-`<style>` block nested inside `body`, a `div`, or any other element is silently ignored as a
-declaration.
+holds declarations only. Its text is never printed on the document, wherever it sits.
+
+Place it directly under the template root (alongside where `<style-sheets>` sits) or directly
+inside one of the five sections: `header`, `body`, `footer`, `continuation-header` or
+`continuation-footer`. A `<style>` block nested deeper — inside a `div`, table, table cell,
+paragraph or `region` — defines no classes, is skipped at render time, and is reported when you
+validate (see below).
 
 ```xml
 <template page-size="A4" orientation="portrait" margin="56.7">
@@ -223,20 +227,25 @@ content, compared by SHA-256 hash, is a no-op), and the content is **validated a
 - **No comments inside class bodies.** There is no `//` or `/* */` comment syntax. Anything that
   isn't a `.name { prop: value; ... }` block is treated as content to parse — expect an
   `LF-STYLEREF` (malformed) or `LF-UNSUP` error, not a silently-skipped comment.
-- **`<style>` and `<style-sheets>` must be direct children of the template root.** A declaration
-  nested inside `body`, a `div`, or any other element is silently ignored as a declaration (its
-  classes simply won't be defined, and references to them become `LF-STYLEREF`).
+- **`<style>` and `<style-sheets>` go directly under the template root or directly inside the
+  `header`, `body`, `footer`, `continuation-header` or `continuation-footer` section.** A
+  declaration anywhere else (inside a `div`, table, table cell, paragraph or `region`) defines no
+  classes, so references to its classes become `LF-STYLEREF`. A `<style>` or `<style-sheets>`
+  element is never printed on the document, even in a wrong place. Rendering and Studio preview
+  skip a misplaced element without an error. Validation reports it as `LF-UNSUP`: the message names
+  the element and the allowed places, and publishing a layout that has one through the API fails until you move
+  it. A layout you published before this check keeps rendering, and no longer prints the text.
 - **Class names in `class="..."` are matched exactly** against defined classes; an undefined class
   reference is `LF-STYLEREF`.
 
 ## Error codes
 
-Only two error codes relate to shared styles:
+Two error codes relate to shared styles:
 
 | Code | Fires when |
 |---|---|
 | `LF-STYLEREF` | a `<style-sheets>` entry names a stylesheet that isn't registered; **or** an element's `class="..."` references a name not defined in any listed sheet or the document's `<style>` block; **or** a class definition is malformed (not a well-formed `.name { ... }` block). |
-| `LF-UNSUP` | a class body declares a property, or a property value, outside the 22-property allowlist — the identical treatment inline styles receive. |
+| `LF-UNSUP` | a class body declares a property, or a property value, outside the 22-property allowlist — the identical treatment inline styles receive; **or** a `<style>` or `<style-sheets>` element sits in a place where declarations are not read (see above). |
 
 See the full [Error & finding code catalog](/reference/error-codes) for how these fit alongside
 every other code.

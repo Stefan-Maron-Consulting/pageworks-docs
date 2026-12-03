@@ -74,7 +74,7 @@ original stays available to revert to.
 
 ## Structural elements
 
-Only these elements are recognized. Anything else — `<style>`, `<script>`,
+Only these elements are recognized. Anything else — `<script>`,
 `<ul>`/`<li>`, `<a>`, custom elements, and so on — is `LF-UNSUP`.
 
 | Element | Allowed content | Semantics |
