@@ -327,7 +327,6 @@ carry only ids, names, counts, and durations. Useful for diagnosing unattended
 | `LF0004` | Partial registered | `appId`, `prefix`, `partialCount` |
 | `LF0005` | Image asset registered (`RegisterImage`) | `appId`, `prefix`, `imageCount` |
 | `LF0006` | Font asset registered (`RegisterFont`) | `appId`, `prefix`, `fontCount` |
-| `LF0007` | Install-time self-test ran | `SelfTestPassed` |
 
 The full reference, including AI-destination routing for your own tenant, is in the
 [Telemetry guide](/guides/telemetry). Example KQL to watch for failing renders:
