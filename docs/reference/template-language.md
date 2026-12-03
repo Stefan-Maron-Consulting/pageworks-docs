@@ -823,25 +823,81 @@ underlying value used for accumulation or comparison.
 
 | Attribute | Valid on | Values | Notes |
 |---|---|---|---|
-| `format` | any element bound to a numeric or date dataset column — a plain `{{Column}}` binding, or a `{{CARRIEDFORWARD.Column}}` / `{{BROUGHTFORWARD.Column}}` token | a BC format expression, e.g. `<Precision,2:2>` or `<Day,2>/<Month,2>/<Year4>` | display-only; see culture-invariance rule below |
+| `format` | any element bound to a numeric or date dataset column — a plain `{{Column}}` binding, or a `{{CARRIEDFORWARD.Column}}` / `{{BROUGHTFORWARD.Column}}` token | a BC format expression, e.g. `<Precision,2:2>` or `<Day,2>/<Month,2>/<Year4>` (escaped as `&lt;`/`&gt;` in a template) | display-only; same output in every language |
 
 ```xml
-<td data-accumulate="Amount" format="<Precision,2:2>">{{Amount}}</td>
-<p format="<Day,2>/<Month,2>/<Year4>">{{Invoice.PostingDate}}</p>
+<td data-accumulate="Amount" format="&lt;Precision,2:2&gt;">{{Amount}}</td>
+<p format="&lt;Day,2&gt;/&lt;Month,2&gt;/&lt;Year4&gt;">{{Invoice.PostingDate}}</p>
 <p>Carried forward: {{CARRIEDFORWARD.Amount}}</p> <!-- unformatted, raw text -->
 ```
 
-**Culture invariance — write only the picture; the engine adds the invariance.** For
-decimals, the engine forces byte-identical output regardless of the rendering
-session's language by composing your picture with the XML standard format directive
-(`<Standard Format,9>`) before evaluating it. Practically: author only the
-precision/picture, e.g. `format="<Precision,2:2>"`. A bare decimal picture like that is
-only a *modifier* — used directly in AL's `Format()` without a standard-format
-directive it yields an empty string — but through Pageworks's `format` attribute it works,
-because the engine appends the Standard Format directive for you. Date component
-pictures (`<Day,2>/<Month,2>/<Year4>`) are already culture-invariant (numeric
+**Escaped characters in a picture.** A template is an XML document, so a `<` or `>` inside an
+attribute value must be escaped: write `&lt;` for `<` and `&gt;` for `>`. A picture written with
+raw angle brackets in a template attribute is not well-formed XML. The escapes are only for
+template attributes. In the Format Expression field of a Dataset Field Map line, type the
+picture as plain text with `<` and `>`.
+
+| What you want | Write in the template | Printed for 5425 |
+|---|---|---|
+| Two decimals | `format="&lt;Precision,2:2&gt;"` | `5425.00` |
+| Thousands separator, two decimals | `format="&lt;Precision,2:2&gt;&lt;Integer Thousand&gt;&lt;Decimals&gt;"` | `5,425.00` |
+| Literal text around the number | `format="USD &lt;Precision,2:2&gt;"` | `USD 5425.00` |
+
+**Number pictures.** The engine applies number pictures itself. The output is the same in every
+session language: `.` is always the decimal separator and `,` is always the thousands
+separator. These directives are supported. Directive names are not case-sensitive.
+
+| Directive | Effect |
+|---|---|
+| `<Precision,n>` or `<Precision,min:max>` | Rounds to `max` decimals (half away from zero) and pads with zeros up to `min`. With `min` larger than `max`, it rounds to `max` and pads to `min`: `<Precision,3:2>` on 1234.5678 prints `1234.570`. |
+| `<Integer>` | Prints the whole-number part. |
+| `<Integer Thousand>` | Prints the whole-number part with `,` between groups of three digits. |
+| `<Decimals>` | Prints the decimal point and the decimal digits. A whole number prints nothing. |
+| `<Decimals,n>` | Prints a field `n` characters wide that includes the decimal point. Too few characters print `n` asterisks. |
+| `<Sign>` | Prints `-` for a negative value. |
+| `<Standard Format,0>`, `<Standard Format,1>`, `<Standard Format,9>` | `0` adds thousands separators, `1` and `9` print the plain number. Use alone or with `<Precision>`. |
+
+Pictures that use `Integer`, `Decimals` or `Sign` can have literal text between the directives.
+
+| Picture | Value | Printed |
+|---|---|---|
+| `<Precision,2:2><Integer Thousand><Decimals>` | 5425 | `5,425.00` |
+| `<Precision,2:2><Integer Thousand><Decimals>` | 1234567890.5 | `1,234,567,890.50` |
+| `<Integer Thousand><Decimals,3>` | 5425 | `5,425.00` |
+| `<Integer Thousand>` | 6562.5 | `6,562` |
+| `<Precision,2:2><Standard Format,0>` | 5425 | `5,425.00` |
+| `<Standard Format,1>` | 5425 | `5425` |
+| `<Precision,2:2><Integer><Decimals>` | 5425 | `5425.00` |
+
+Rules to know:
+
+- **The sign.** With `Integer` or `Decimals` pictures, a negative value prints without a minus
+  sign unless the picture contains `<Sign>`. This matches Business Central. A credit amount of
+  -5425 with `<Precision,2:2><Integer Thousand><Decimals>` prints `5,425.00`. With
+  `<Sign><Integer Thousand><Decimals,3>` it prints `-5,425.00`. Pictures with `Standard Format`
+  and pictures with only `Precision` keep the minus sign.
+- **Rounding.** A picture with `Integer` or `Decimals` and no `Precision` cuts off extra decimals
+  toward zero: 6562.5 with `<Integer Thousand>` prints `6,562`. A picture with `Precision` rounds.
+- **Only `Precision`.** A picture with no `Integer`, `Decimals` or `Standard Format` prints a plain
+  number with the stated decimals and no thousands separator.
+- **Limits.** `Precision` and `Decimals,n` values go up to 25. An empty `format` prints the plain
+  number.
+- **Accumulators.** `{{CARRIEDFORWARD.Column}}` and `{{BROUGHTFORWARD.Column}}` tokens use the same
+  rules as a cell with the same picture. `data-accumulate` on a column that is already formatted
+  text (a pre-formatted Business Central column) is not supported.
+
+**Unsupported pictures.** A picture outside this list is not applied. Examples are an unknown
+directive such as `<Filler Character,*>`, an unclosed `<`, a `Precision` above 25, or a
+`Standard Format` combined with `Integer`, `Decimals`, `Sign` or literal text. Validation reports
+an `LF-UNSUP` error that names the picture, the element and its bound column. If the template
+renders anyway, the render finishes and the bound value prints as plain text, without the picture.
+A running-total token prints its plain number. The check uses the picture text alone, so it also
+covers elements with no data rows. A Dataset Field Map line with an unsupported picture is
+rejected when you save it.
+
+Date component pictures (`<Day,2>/<Month,2>/<Year4>`) are already culture-invariant (numeric
 components with literal separators, no localized month/weekday text) and are applied
-as-is. Output is byte-identical across session languages.
+as-is.
 
 `format` applies equally to a plain `{{Column}}` binding and to
 `{{CARRIEDFORWARD.Column}}`/`{{BROUGHTFORWARD.Column}}` tokens — it is display-only in
@@ -858,6 +914,7 @@ the keyword picture form (`<Day,2>/<Month,2>/<Year4>`) for dates.
 | Code | Fires when |
 |---|---|
 | `LF-UNSUP` | `format` is placed on a binding whose value parses as **neither** Decimal nor Date — there's nothing valid for the format to apply to |
+| `LF-UNSUP` | a decimal `format` picture is not one the engine can apply (see Unsupported pictures above); the message names the picture, the element and its binding |
 | `LF-UNSUP` | a `format`-carrying element contains more than one plain `{{Column}}` binding — split into separate elements so each `format` applies to a single binding |
 | `LF-BIND` | the `format` expression's detected kind (Decimal vs Date, from the picture) doesn't match the column's actual parseable type — e.g. a date picture on a column that isn't a valid date |
 
