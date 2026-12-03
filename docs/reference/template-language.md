@@ -143,8 +143,13 @@ leave a blank gap where it would have been.
 | `data-if="{{DataItem.Column}}"` | show when `Column` (first row of `DataItem`, the header-data pattern) is truthy |
 | `data-if="!{{Column}}"` | negation — show when the value is **falsy** instead |
 
-A value is **falsy** — the element is hidden — when it is an empty string, a numeric
-zero, or the literal text `false`. Any other value is truthy and the element shows.
+A value is **falsy** — the element is hidden — when it is an empty string, a number equal
+to zero, or the text `false` or `no` (upper or lower case). The text `no` is what a Business
+Central Yes/No column prints when it is off, so `data-if="{{BoolColumn}}"` hides the element
+for `No`. Any other value is truthy and the element shows, including `yes`.
+
+The words `false` and `no` are recognized only in English. Yes/No text in another language,
+for example `Nein`, counts as true. This limit will be lifted. No date is set.
 
 - v1 supports exactly **one bound value, with optional negation** — there is no
   `==`/`!=`/comparison syntax and no `AND`/`OR` combining multiple conditions yet.
