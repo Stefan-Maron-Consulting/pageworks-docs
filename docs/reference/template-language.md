@@ -33,6 +33,7 @@ Every template starts with a single `<template>` root element:
 |---|---|---|---|
 | `page-size` | `A4`, `Letter`, or the **name** of a custom page size defined in Business Central | `A4` | A4 = 595.28×841.89 pt, Letter = 612×792 pt. See "Custom page sizes" below. |
 | `orientation` | `portrait`, `landscape` | `portrait` | swaps width/height |
+| `height` | `auto` | not set | the document renders as one page that grows with its content, so it never splits across pages. The page size height is the minimum: shorter content keeps that height. The footer and `bottom` regions sit at the bottom of the grown page, and the header and top-positioned regions stay at the top. A `bottom` region adds its height plus its inset to the page, and with several the largest counts. `{{NUMPAGES}}` is 1. A page cannot be taller than 14,400 pt: if the content needs more, the document prints on normal pages as without `height`, and Pageworks sends a warning to telemetry. A template with `height="auto"` cannot contain `data-break`; validation reports an error. This limit may be lifted for documents that print several records. |
 | `margin` | number (pt) | `56.7` (2 cm) | uniform margin on all four sides |
 | `margin-top`, `margin-right`, `margin-bottom`, `margin-left` | number (pt) | value of `margin` | per-side override |
 
@@ -105,7 +106,7 @@ valid only on the elements listed.
 |---|---|---|
 | `data-each="DataItemName"` | `<tr>`, `<div>`, `<section>` | repeat the element once per row of that `DataItem`; bindings inside the element resolve against the current row. Zero matching rows means the element renders zero times — surrounding content (captions, `<th>` rows) is unaffected. |
 | `data-if="{{Column}}"` | `<tr>`, `<div>`, `<section>` | show the element only when the bound value is "truthy" (see below); hide it entirely — no reserved blank space — otherwise. See "Conditional display" below. |
-| `data-break="page"` | `<div>`, `<section>` | force a page break immediately before this element |
+| `data-break="page"` | `<div>`, `<section>` | force a page break immediately before this element. Not allowed in a template with `height="auto"` |
 | `data-keep-together` | `<div>`, `<section>`, `<tr>` | if the element would otherwise straddle a page boundary, move it entirely to the next page. If the element is taller than one full page, it breaks normally instead (this is documented behavior, flagged with an `LF-KEEPOV` warning at validation, not a rendering failure). |
 | `data-accumulate="ColumnName"` | `<td>`, `<th>` (inside a `data-each` scope) | declares the cell's bound column as an accumulator source; the engine maintains a running total for `ColumnName`, updated in row-emission order as rows are drawn — independent of, and in addition to, the cell's own per-row rendering. See "Accumulators and carryover tokens" below. |
 | `data-group-header` | a `<div>`/`<section>` nested inside an outer `data-each`, itself wrapping an inner `data-each` | marks the block as that outer group instance's header, redrawn at the top of the next page if the group's rows straddle a page break. See "Repeating group headers" below. |
