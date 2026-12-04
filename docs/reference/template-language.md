@@ -989,8 +989,8 @@ which keeps its unconditional cp1252 `?` substitution unchanged.
 | Category | Scripts | Behavior |
 |---|---|---|
 | **In scope** | Latin (including extended-Latin diacritics), Cyrillic, Greek | Renders correctly — real glyph outlines, real metrics |
-| **Complex shaping (out of scope)** | Arabic, Hebrew, the Indic-script family | Fails loud — `LF-SCRIPT-COMPLEX` |
-| **CJK (out of scope)** | Ideographs, kana, hangul | Fails loud — `LF-SCRIPT-CJK` (custom fonts cannot show CJK text; the default font prints it as `?`) |
+| **Complex shaping (out of scope)** | Arabic, Hebrew, the Indic-script family | Rejected with error `LF-SCRIPT-COMPLEX` |
+| **CJK (out of scope)** | Ideographs, kana, hangul | Rejected with error `LF-SCRIPT-CJK` (custom fonts cannot show CJK text; the default font prints it as `?`) |
 | **Unclassified (out of scope)** | Any character not in the lists above | Rejected with error `LF-SCRIPT-UNCLASSIFIED` |
 
 These checks fire at validation time for statically-determinable template/partial text,
