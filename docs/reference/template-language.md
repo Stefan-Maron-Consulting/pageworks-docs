@@ -538,11 +538,11 @@ an enumerated, closed set of legal values — is the same regardless of which me
 | `text-transform` | `uppercase`, `none` | text-bearing elements — see "Fonts & Typography" below |
 | `line-height` | unitless multiplier, 1.0–2.5 | text-bearing block elements — see "Fonts & Typography" below |
 | `width` | `<n>%` or `<n>pt` | `<td>` / `<th>` of the **first row only** — this defines column geometry for the whole table. Columns left unspecified share the remaining width equally. Total column width exceeding the printable width is an `LF-GEOM` validation error. Also valid as `<n>%` on a top-level `<table>`/`<div>`/`<section>` block to opt it into side-by-side row flow — see "Side-by-side block flow" below. |
-| `padding` | `<n>pt`, non-negative — uniform on all four sides (no 2-/4-value shorthand) | `<div>`, `<section>`, `<table>`, `<td>`, `<th>`, `<p>`, `<h1>`–`<h3>` — see "Box model" below |
-| `padding-top` | `<n>pt`, non-negative | `<div>`, `<section>`, `<table>`, `<td>`, `<th>`, `<p>`, `<h1>`–`<h3>` — independent per-side sibling of `padding`, MUST NOT be combined with it on the same element — see "Box model" below |
-| `padding-right` | `<n>pt`, non-negative | `<div>`, `<section>`, `<table>`, `<td>`, `<th>`, `<p>`, `<h1>`–`<h3>` — independent per-side sibling of `padding`, MUST NOT be combined with it on the same element — see "Box model" below |
-| `padding-bottom` | `<n>pt`, non-negative | `<div>`, `<section>`, `<table>`, `<td>`, `<th>`, `<p>`, `<h1>`–`<h3>` — independent per-side sibling of `padding`, MUST NOT be combined with it on the same element — see "Box model" below |
-| `padding-left` | `<n>pt`, non-negative | `<div>`, `<section>`, `<table>`, `<td>`, `<th>`, `<p>`, `<h1>`–`<h3>` — independent per-side sibling of `padding`, MUST NOT be combined with it on the same element — see "Box model" below |
+| `padding` | `<n>pt` or bare `0`, non-negative — uniform on all four sides (no 2-/4-value shorthand) | `<div>`, `<section>`, `<table>`, `<td>`, `<th>`, `<p>`, `<h1>`–`<h3>` — see "Box model" below |
+| `padding-top` | `<n>pt` or bare `0`, non-negative | `<div>`, `<section>`, `<table>`, `<td>`, `<th>`, `<p>`, `<h1>`–`<h3>` — independent per-side sibling of `padding`, MUST NOT be combined with it on the same element — see "Box model" below |
+| `padding-right` | `<n>pt` or bare `0`, non-negative | `<div>`, `<section>`, `<table>`, `<td>`, `<th>`, `<p>`, `<h1>`–`<h3>` — independent per-side sibling of `padding`, MUST NOT be combined with it on the same element — see "Box model" below |
+| `padding-bottom` | `<n>pt` or bare `0`, non-negative | `<div>`, `<section>`, `<table>`, `<td>`, `<th>`, `<p>`, `<h1>`–`<h3>` — independent per-side sibling of `padding`, MUST NOT be combined with it on the same element — see "Box model" below |
+| `padding-left` | `<n>pt` or bare `0`, non-negative | `<div>`, `<section>`, `<table>`, `<td>`, `<th>`, `<p>`, `<h1>`–`<h3>` — independent per-side sibling of `padding`, MUST NOT be combined with it on the same element — see "Box model" below |
 | `margin-top` | `<n>pt` or bare `0`, non-negative | `<div>`, `<section>`, `<table>`, `<p>`, `<h1>`–`<h3>` — on a `<table>` it replaces the default 4 pt gap above the table; see "Box model" below |
 | `margin-bottom` | `<n>pt` or bare `0`, non-negative | `<div>`, `<section>`, `<table>`, `<p>`, `<h1>`–`<h3>` — see "Box model" below |
 | `border` | `<n>pt solid #RRGGBB`, or the literal `none` | `<div>`, `<section>`, `<table>`, `<td>`, `<th>`, `<p>`, `<h1>`–`<h3>` — see "Box model" below |
@@ -740,14 +740,14 @@ level's own** per-side padding.
   this is byte-identical to earlier behavior; declaring any of them is a real, visible
   layout change on the table's or cell's own box, not decoration only.
 
-**`margin-top` / `margin-bottom`** — grammar `<n>pt`, non-negative; the bare value `0`
-is also accepted for `margin-top`, `margin-bottom` and `padding` (every other length still
-needs `pt`). Adds exactly the
-declared vertical gap between this element's box and the adjacent content, once per
-declared margin. A `<table>` has a default 4 pt gap above it; a declared `margin-top`
-**replaces** that gap (so `margin-top: 0` lets the table, and any row background in it, reach
-the top edge), while a table with no `margin-top` keeps the gap. A table's `margin-top` and
-`margin-bottom` also work inside a header or footer band. There is **no margin-collapsing** (deliberately unlike CSS): two
+**`margin-top` / `margin-bottom`** — grammar `<n>pt`, non-negative. The bare value `0` is
+also accepted for `margin-top`, `margin-bottom`, `padding`, `padding-top`, `padding-right`,
+`padding-bottom` and `padding-left`; every other length still needs `pt`. Adds exactly the
+declared vertical gap between this element's box and the adjacent content, once per declared
+margin. A `<table>` has a default 4 pt gap above it; a declared `margin-top` **replaces** that
+gap (so `margin-top: 0` lets the table, and any row background in it, reach the top edge),
+while a table with no `margin-top` keeps the gap. A table's `margin-top` and `margin-bottom`
+also work inside a header or footer band. There is **no margin-collapsing** (deliberately unlike CSS): two
 adjacent declared margins — one element's `margin-bottom` and the next's `margin-top` —
 both apply in full. Margin is an outer flow gap, **excluded** from the element's own
 `data-keep-together` height. `margin-left`/`margin-right` are always `LF-UNSUP` (see the
