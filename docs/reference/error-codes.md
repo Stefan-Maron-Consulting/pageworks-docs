@@ -47,7 +47,7 @@ an actionable message (Label with Comment) stating what failed AND what to do.
 | LF-FONT-OVERSIZE | Error | a font asset exceeds the maximum per-asset byte size | actual size vs. the limit |
 | LF-FONT-GLYPHLIMIT | Error | a template + dataset combination pushes one `(family, style-variant)` past the 255-distinct-glyph (plus `.notdef`) ceiling for a single rendered document (single-byte simple-font encoding) | the family/variant + distinct-glyph count found vs. the ceiling |
 | LF-SCRIPT-COMPLEX | Error | text styled with a **custom** `font-family` (not the default Helvetica path) contains a complex-shaping script — Arabic, Hebrew, or an Indic script | the offending text/location |
-| LF-SCRIPT-CJK | Error | text styled with a custom `font-family` contains CJK — ideographs, kana, or hangul (deferred pending future composite-font support, distinct reason from LF-SCRIPT-COMPLEX) | the offending text/location |
+| LF-SCRIPT-CJK | Error | text styled with a custom `font-family` contains CJK — ideographs, kana, or hangul. Custom fonts cannot show CJK text, and the default font prints it as `?` | the offending text/location |
 | LF-SCRIPT-UNCLASSIFIED | Error | text styled with a custom `font-family` contains a script not yet classified into the in-scope/out-of-scope lists | the offending text/location |
 
 These do not apply to text with no font set. That text prints in Helvetica, or in the bundled

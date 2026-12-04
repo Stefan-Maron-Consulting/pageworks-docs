@@ -990,8 +990,8 @@ which keeps its unconditional cp1252 `?` substitution unchanged.
 |---|---|---|
 | **In scope** | Latin (including extended-Latin diacritics), Cyrillic, Greek | Renders correctly — real glyph outlines, real metrics |
 | **Complex shaping (out of scope)** | Arabic, Hebrew, the Indic-script family | Fails loud — `LF-SCRIPT-COMPLEX` |
-| **Deferred CJK (out of scope)** | Ideographs, kana, hangul | Fails loud — `LF-SCRIPT-CJK` (distinct reason: deferred pending future composite-font support, not a shaping limitation) |
-| **Unclassified (out of scope)** | Anything not yet classified into the above | Fails loud — `LF-SCRIPT-UNCLASSIFIED` (the classification list only grows by an explicit, tested decision — never a silent allow) |
+| **CJK (out of scope)** | Ideographs, kana, hangul | Fails loud — `LF-SCRIPT-CJK` (custom fonts cannot show CJK text; the default font prints it as `?`) |
+| **Unclassified (out of scope)** | Any character not in the lists above | Rejected with error `LF-SCRIPT-UNCLASSIFIED` |
 
 These checks fire at validation time for statically-determinable template/partial text,
 and at render time for data-bound text whose script isn't known until the dataset is
@@ -1009,15 +1009,13 @@ repertoire.
 
 - **glyf outlines only.** The engine embeds TrueType-outline (`glyf` table) fonts. A
   font whose outlines are CFF/PostScript (an `OTTO`-flavored OTF) is rejected at
-  registration/validation as `LF-FONT-CFF`, naming the asset and requiring it be
-  re-supplied as (or converted to) a glyf-outline TTF/OTF.
+  registration/validation as `LF-FONT-CFF`, naming the asset. Convert the font to TrueType (glyf) outlines and upload it again.
 - **255 distinct glyphs (plus `.notdef`) per family per document.** Because each embedded sub-font uses
   a single-byte simple-font encoding, one `(family, style-variant)` combination can
   reference at most 255 distinct glyphs (plus `.notdef`) in one rendered document. A
   template + dataset combination that pushes a family past that ceiling fails at render
   time as `LF-FONT-GLYPHLIMIT`, naming the family/variant and the distinct-glyph count
-  found versus the ceiling. Splitting a large glyph set across multiple font pages is a
-  documented follow-up, not part of this version.
+  found versus the ceiling. Split the document across smaller data sets or pages to stay under the limit.
 
 The `LF-FONT-*` (asset conditions) and `LF-SCRIPT-*` (content/script conditions) codes
 above are the complete catalog for font/script handling, covering every
@@ -1124,7 +1122,7 @@ A minimal invoice-style template exercising header/footer, a `data-each` table w
 ## What is NOT supported
 
 These are the constructs authors most commonly reach for out of HTML/CSS habit. None of
-them are in v1 — using any of them produces `LF-UNSUP`.
+them is supported — using any of them produces `LF-UNSUP`.
 
 | Reach for... | Instead use / status |
 |---|---|
@@ -1135,7 +1133,7 @@ them are in v1 — using any of them produces `LF-UNSUP`.
 | `margin-left` / `margin-right` (horizontal margin) | `LF-UNSUP` naming the property, even on a side-by-side row member (see "Side-by-side block flow" above) — there is no horizontal-margin semantics yet. **Deferred, not dropped**: this is planned (honoring `margin-left`/`margin-right` between row siblings) — see the [roadmap](/roadmap). |
 | `border-radius`, `box-shadow`, per-side `border-left`/`border-right`, non-`pt`/named-color/`dashed`/`dotted` `border` | Only `border: <n>pt solid #RRGGBB` (or `none`) and the legacy `border-top`/`border-bottom` rules are supported — see "Box model" and "Borders" above. Everything else is `LF-UNSUP`. |
 | `padding` / `border` on `<tr>` | Not a supported property target on rows. Express row-level insets/outlines by declaring the property on every `<td>`/`<th>` in the row (or use `border-top`/`border-bottom`, which do accept `<tr>`). |
-| Flexbox, grid, `float`, absolute/relative positioning | No layout model beyond top-to-bottom flow and table columns. Not available in v1. |
+| Flexbox, grid, `float`, absolute/relative positioning | No layout model beyond top-to-bottom flow and table columns. |
 | `<img>` styled with CSS (`style="max-height:..."`, etc.) | Images are supported — see "Images" above — but sizing is via the `width`/`height`/`fit` attributes, not `style="..."`. |
 | Inline event handlers (`onclick`, etc.), `<script>` | No scripting or interactivity of any kind — templates are static markup only. |
 | `<ul>`/`<li>`, `<a>`, or any other element not in the structural element table | Not in the allowlist. Restructure with `<p>`, `<div>`/`<section>`, or `<table>`. |

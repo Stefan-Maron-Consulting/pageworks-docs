@@ -101,12 +101,11 @@ wrong), with a specific code:
 | Category | Scripts (verified ranges) | Code |
 |---|---|---|
 | Complex-shaping | Hebrew (U+0590–05FF), Arabic (U+0600–06FF), Arabic Supplement (U+0750–077F), Devanagari + Indic block family (U+0900–0DFF), Arabic Presentation Forms-A/B (U+FB50–FDFF, U+FE70–FEFF) | `LF-SCRIPT-COMPLEX` |
-| Deferred CJK | Hangul Jamo (U+1100–11FF), CJK Symbols & Punctuation (U+3000–303F), Hiragana (U+3040–309F), Katakana (U+30A0–30FF), CJK Ext-A (U+3400–4DBF), CJK Unified Ideographs (U+4E00–9FFF), Hangul Syllables (U+AC00–D7AF) | `LF-SCRIPT-CJK` |
+| CJK | Hangul Jamo (U+1100–11FF), CJK Symbols & Punctuation (U+3000–303F), Hiragana (U+3040–309F), Katakana (U+30A0–30FF), CJK Ext-A (U+3400–4DBF), CJK Unified Ideographs (U+4E00–9FFF), Hangul Syllables (U+AC00–D7AF) | `LF-SCRIPT-CJK` |
 | Unclassified | anything not in the in-scope or above out-of-scope lists | `LF-SCRIPT-UNCLASSIFIED` |
 
-CJK is called out separately from complex-shaping because it is *deferred* pending composite
-(Type0/CID) font support — a distinct future capability, not a shaping limitation — but today the
-outcome is the same: it fails loud.
+CJK is listed separately from complex-shaping because the reason differs: custom fonts cannot
+show CJK text, and the default font prints it as `?`.
 
 :::note[The default Helvetica path is different]
 This script-scope check applies only to text in a **custom** font-family. The default Helvetica
