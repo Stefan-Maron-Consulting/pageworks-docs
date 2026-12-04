@@ -259,6 +259,11 @@ per report, not global.
 Failure codes: `reportNotFound`, `templateParseError`, `missingAssetReference`,
 `notLicensed`.
 
+`publishLayout` writes Business Central report layouts, so the calling identity also
+needs the **Pageworks** permission set (or a set that grants more). With only the
+**Pageworks External Layout API** permission set, the call fails with a permission
+error and no layout is written.
+
 ## 4. Dataset field configuration (custom fields without AL)
 
 The same configuration that powers the interactive [Dataset Fields](/guides/dataset-fields)

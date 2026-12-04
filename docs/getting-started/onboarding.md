@@ -309,7 +309,9 @@ the same rule.
 
 The assignable **Pageworks** permission set is only needed for people who
 *administer* the engine: managing Blocks on the Pageworks Blocks page or running
-the validation pages.
+the validation pages. It does not let users change default layouts on the standard
+Report Layouts page. To make a Pageworks layout the default, use **Set as Default** in
+the Pageworks Layout Studio.
 
 ## 8. Telemetry reference
 
