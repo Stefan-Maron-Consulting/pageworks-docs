@@ -116,7 +116,7 @@ The license page shows the status of the license and what to do next.
 | The license is blocked | Contact us. |
 | The license no longer exists | Order a new license, or enter a new key. |
 | The key is not a license for this app | Enter the right key, or remove the license and then order one. |
-| The license is registered to another environment | See [below](#registered-to-another-environment). |
+| The license is registered to another environment | See [Registered to another environment](#registered-to-another-environment). |
 | This license is not active in any environment | Enter the key again, or contact us. |
 | The licensing service is at capacity | Contact us, then choose **Check now**. |
 | The licensing service could not be reached | Check [Allow HttpClient Requests](#allow-httpclient-requests), or contact us. Then choose **Check now**. |
@@ -153,7 +153,7 @@ wrong key.
 
 This deletes the license key and the license status from this environment. Pageworks stops
 being licensed here until you enter a key or place a new order. Your company assignments
-stay, and so do the dates when a place can switch again.
+stay, and so do the dates from which you can assign a different company to a place.
 
 Removing a license in Business Central does not cancel it. To cancel a license, contact us.
 If a license was already ordered for this environment, a new order is refused: enter your key
@@ -203,7 +203,7 @@ the date of the last successful check from the license page, and we look into it
 
 If the service answers that the license is expired, suspended, blocked, deleted, not a
 license for this app, or not active in any environment, Pageworks stops at once. The grace
-period does not apply, also not when the service cannot be reached afterwards.
+period does not apply, not even when the service cannot be reached afterward.
 
 ### Allow HttpClient Requests
 
