@@ -63,7 +63,7 @@ invoice follows afterward. A license that stays unpaid can be suspended. A suspe
 stops Pageworks from rendering in that environment until the license is active again.
 
 Only users with the license admin permission set can order, enter a key, use **Check now**,
-or assign companies. Other users can view the license page.
+assign companies, or remove a license. Other users can view the license page.
 
 ## Enter a key you received by email
 
@@ -75,7 +75,8 @@ If you received a license key by email, enter it instead of placing an order.
 3. Confirm the entry.
 
 A key belongs to one environment. If you paste it in a second environment, the page tells
-you the key is bound to another environment.
+you the key is bound to another environment. See
+[Registered to another environment](#registered-to-another-environment).
 
 To enter a key from the licenses list, search for "license", open **Stefan Maron Consulting
 Licenses**, choose the product name, and paste the key into the key field.
@@ -101,6 +102,65 @@ When you assign a company to a place that another company used before, that is a
 The license covers a fixed set of companies. It is not meant to be moved between companies
 whenever one of them needs to print. If you need more companies, contact us and we raise the
 limit on your license.
+
+## License statuses
+
+The license page shows the status of the license and what to do next.
+
+| The license page says | What to do |
+|---|---|
+| No license yet | Order a license, or enter a key you received. |
+| Licensed, or In grace period | Nothing. |
+| The license has expired | Contact us to renew it, then choose **Check now**. |
+| The license is suspended | Contact us. |
+| The license is blocked | Contact us. |
+| The license no longer exists | Order a new license, or enter a new key. |
+| The key is not a license for this app | Enter the right key, or remove the license and then order one. |
+| The license is registered to another environment | See [below](#registered-to-another-environment). |
+| This license is not active in any environment | Enter the key again, or contact us. |
+| The licensing service is at capacity | Contact us, then choose **Check now**. |
+| The licensing service could not be reached | Check [Allow HttpClient Requests](#allow-httpclient-requests), or contact us. Then choose **Check now**. |
+| The current company is not assigned to the license | Assign the company. |
+| The current company is over the number of companies the license allows | Unassign another company, then assign this one. |
+
+While a license is **suspended** or **blocked**, you cannot order a new license or remove the
+license. When we have lifted the suspension or the block,
+choose **Check now**.
+
+If the license **no longer exists** and a new order is refused because a license already
+exists for this environment, contact us.
+
+### Registered to another environment
+
+A license belongs to one environment. If you move your work to a new environment that
+replaces the old one, for example a copy of your production environment:
+
+1. Open the license page in the new environment.
+2. Send us the **Tenant ID** and the **Environment name** shown on that page.
+3. Wait until we confirm.
+4. Enter your license key again.
+
+An environment that runs next to the original one needs its own license.
+
+## Remove a license
+
+Use **Remove license** when the stored license is of no use, for example when you entered the
+wrong key.
+
+1. Open the license page.
+2. Choose **Remove license**.
+3. Confirm.
+
+This deletes the license key and the license status from this environment. Pageworks stops
+being licensed here until you enter a key or place a new order. Your company assignments
+stay, and so do the dates when a place can switch again.
+
+Removing a license in Business Central does not cancel it. To cancel a license, contact us.
+If a license was already ordered for this environment, a new order is refused: enter your key
+again, or contact us.
+
+You can remove a license only in a production environment, and only if it is not suspended
+or blocked.
 
 ## License check
 
@@ -141,8 +201,9 @@ most likely already know about it from our monitoring and alerts, and we are wor
 If you see the notification and want to be sure, contact us. Tell us the environment name and
 the date of the last successful check from the license page, and we look into it.
 
-If the service answers that the license is expired, suspended, or revoked, Pageworks stops
-at once. The grace period does not apply.
+If the service answers that the license is expired, suspended, blocked, deleted, not a
+license for this app, or not active in any environment, Pageworks stops at once. The grace
+period does not apply, also not when the service cannot be reached afterwards.
 
 ### Allow HttpClient Requests
 
@@ -160,7 +221,9 @@ could not reach the licensing service, check this setting:
   renders with the SANDBOX watermark.
 - **Copy to another production environment.** A copy is a new environment, so it does not
   inherit the license. The license page shows that the license is registered to another
-  environment. Contact us to activate a license for the copy.
+  environment. If the copy replaces the original, see
+  [Registered to another environment](#registered-to-another-environment). If both keep
+  running, contact us for a license for the copy.
 - **Rename an environment.** A rename keeps the license. Pageworks keeps working and you do
   not need to do anything.
 
