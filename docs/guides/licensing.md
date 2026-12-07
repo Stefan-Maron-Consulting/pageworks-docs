@@ -245,6 +245,7 @@ To order, enter a key, or check a license, Pageworks sends data to the licensing
 - Your tenant ID and environment name
 - Your license key
 - The order contact details you enter on the order form
+- The versions of the Pageworks and licensing extensions, and the environment type (production or sandbox)
 
 Pageworks does not send the content of your documents or your Business Central business data.
 
