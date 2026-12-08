@@ -49,7 +49,7 @@ Merged and slated for the next version — not yet on AppSource.
   backgrounds.
 - The watermark entry in the diagnostics geometry list now comes last on each page.
 - A PDF that contains a barcode now starts with the header `%PDF-1.5` instead of `%PDF-1.4`.
-- **Clearer wording in messages, captions and tooltips.** The Format Expression teaching tip now states which formats are supported. The glyph-limit message names the limit of 255 characters per style. The messages for a data-if condition with a running-total token, a CFF font, CJK text and unsupported characters no longer mention "v1" or internal terms. The script class "Deferred CJK" is now called "CJK". Several tooltips and font descriptions no longer carry internal references.
+- **Clearer wording in messages, captions and tooltips.** The Format Expression teaching tip now states which formats are supported. The glyph-limit message names the limit of 255 characters per style. The messages for a data-if condition with a running-total token, a CFF font, CJK text and unsupported characters now use plain wording. The script class "Deferred CJK" is now called "CJK". Several tooltips and font descriptions now use plain wording.
 
 ### Fixed
 
