@@ -6,6 +6,43 @@ learn more. For the complete, terse technical change record, see the
 
 ## This release
 
+### Remove a license and order again — Licensing
+
+A license admin can now choose **Remove license** on the license page in a production
+environment. It deletes the license key and status from that environment, so you can
+enter another key or place a new order. The license page also tells apart a license that
+no longer exists, a blocked license, and a license that is not active in any environment,
+and each status names the next step. A suspended or blocked license stays locked until the
+licensing service confirms it again.
+
+→ [Licensing guide](/guides/licensing)
+
+### One page that grows with its content — `height="auto"`
+
+Put `height="auto"` on the `<template>` element and the document renders as a single page.
+The page keeps its page size height as the minimum and gets taller when the content needs
+more room. The header and footer stay in place at the top and bottom.
+
+→ [Template language reference](/reference/template-language)
+
+### Table cells show all of their content
+
+A table cell with more than one child, for example inline text followed by a `div`, now
+shows every child in the order you wrote it. Before, only one of them printed. The demo
+invoice now shows its VAT Breakdown.
+
+→ [Template language reference](/reference/template-language)
+
+### Copy and search text in PDFs with custom fonts
+
+Text in a chosen, uploaded or built-in font now copies, searches and reads aloud as
+printed. Common punctuation such as an em dash and currency signs such as the euro sign
+now render with custom fonts.
+
+→ [Fonts guide](/guides/fonts)
+
+## Earlier releases
+
 ### Licensing through Keygen — order inside Business Central
 
 Pageworks now gets its license from a separate app, Stefan Maron Consulting Licensing,
@@ -19,8 +56,6 @@ and get the invoice by email, or enter a license key you already have.
   Spare Brained Licensing app.
 
 → [Licensing guide](/guides/licensing)
-
-## Earlier releases
 
 ### Build layout tooling against Pageworks — External layout-development API
 
