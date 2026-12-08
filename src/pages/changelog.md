@@ -19,6 +19,98 @@ now works differently), **Deprecated** (things that still work but will go away)
 
 Merged and slated for the next version — not yet on AppSource.
 
+## 1.0.150.0 — 2026-12-08
+
+### Added
+
+- **A license can be removed in Business Central.** A license admin can choose **Remove license** on the license page in a production environment. It deletes the license key and license status from that environment, so another key can be entered or a new order placed. Company assignments stay. A suspended or blocked license cannot be removed.
+- **New license statuses.** The license page now tells apart a license that no longer exists, a blocked license, and a license that is not active in any environment. A license that no longer exists can be ordered again.
+
+### Changed
+
+- **A suspended or blocked license stays locked.** It stays locked until the licensing service confirms it again. An outage, or turned-off web requests, no longer starts a grace period after it. The same applies after a license has expired, no longer exists, is not a license for this app, or is not active in any environment.
+- **Each license status names the next step.** For example, "registered to another environment" says which two values to send to the publisher.
+
+## 1.0.142.0 — 2026-12-07
+
+### Added
+
+- **A template can now render as one page that grows with its content.** Put `height="auto"` on the `<template>` element. The page keeps its page size height as the minimum and gets taller when the content needs more room. The footer and `bottom` regions sit at the bottom of the grown page, the header and top regions stay at the top, and the page count is 1. A `bottom` region adds its height plus its inset to the page, and the largest one counts. A template with `height="auto"` cannot contain a page break (`data-break`). When the content needs more than 14,400 pt, the document prints on normal pages as before and a warning goes to telemetry.
+
+### Changed
+
+- **The demo invoice's VAT Breakdown amounts now print with two decimals.** A whole-number amount such as 964 now prints as 964.00 instead of 964.
+- **Table cells now show all of their content.** A table cell that holds more than one child, for example inline text followed by a `div`, or two `div`s, used to show only one of them and drop the rest without a message. Every child now renders, top to bottom in the order you wrote it, in the document body and in header and footer rows. The row grows to fit all of it and still never splits across a page. A template that only looked right because content was dropped will now show that content. The demo invoice now shows its VAT Breakdown. Cells with a single child are unchanged. A cell with a row span, and positioned region tables, are not covered yet. In a positioned region table, such a cell already reserves the height of all its content but still shows only one child, so it can leave blank space. This also fixes nested tables inside several blocks of one cell.
+- **A table that sets `margin-top` now starts 4 pt higher than before.** The table's `margin-top`
+  used to come on top of a fixed 4 pt gap. It now replaces that gap. Each such table moves up 4 pt,
+  so content below two or three of them moves up 8 pt or 12 pt, and a page break can move. To keep
+  the old position, add 4 pt to the table's `margin-top`. Tables without `margin-top` do not move.
+- The sandbox overlay is now always drawn on top of page content. It now also shows on dark
+  backgrounds.
+- The watermark entry in the diagnostics geometry list now comes last on each page.
+- A PDF that contains a barcode now starts with the header `%PDF-1.5` instead of `%PDF-1.4`.
+- **Clearer wording in messages, captions and tooltips.** The Format Expression teaching tip now states which formats are supported. The glyph-limit message names the limit of 255 characters per style. The messages for a data-if condition with a running-total token, a CFF font, CJK text and unsupported characters no longer mention "v1" or internal terms. The script class "Deferred CJK" is now called "CJK". Several tooltips and font descriptions no longer carry internal references.
+
+### Fixed
+
+- **A table's `margin-top` now replaces the 4 pt gap above it, so a table can reach the top page edge.** A table with a row background and `margin-top: 0` now starts flush with the top of the page. Tables without `margin-top` keep the 4 pt gap.
+- **`margin-top` and `margin-bottom` on a table now work in headers and footers.** Before, a table
+  `margin-top` there failed validation with an `LF-UNSUP` error and was ignored when rendering.
+- **Margins and padding now accept a bare `0`.** `margin-top: 0` and `padding: 0` no longer need a unit.
+- **Text in PDFs that use custom fonts can be copied and searched.** Text printed in a chosen,
+  uploaded or built-in font (including the MICR font) now copies, searches and reads aloud exactly
+  as printed, so accounts-payable tools and screen readers get the customer, address, line and
+  amount text. A character the font does not have prints and copies as "?". Barcodes copy as the
+  value they encode, for example the invoice number.
+- **Common punctuation and currency signs no longer fail a custom-font render.** A document
+  whose data contains punctuation such as an em dash, or a currency sign such as the euro
+  sign, in a text run with a chosen font now renders instead of failing. Invisible
+  direction-control characters are still rejected. A character the font does not have prints
+  as "?" (or the font's missing-character box). Switching to another font for single
+  characters is not part of this change.
+- **Uppercase text now covers more letters.** The uppercase text transform previously left
+  letters such as "ł", "ź", "ș" and "ґ" in lowercase. It now uppercases every letter in
+  Latin Extended-A (for example "Łódź" prints as "ŁÓDŹ"), the Romanian letters "ș" and "ț",
+  the Greek and Coptic block with accents kept ("ά" prints as "Ά"), and the Ukrainian "ґ".
+- **"ß" prints as "SS" when uppercased.** Right-aligned and wrapped text measures it as two
+  letters. The long s "ſ" prints as "S", and the dotless "ı" prints as "I". The text value in
+  your document is never changed.
+- **Letters with no single-letter capital stay as they are.** This includes the micro sign
+  "µ" and letters such as "ĸ" and "ŉ".
+- **Text after a missing character in a custom font is positioned correctly.** When a custom
+  font has no glyph for a character, Pageworks draws a "?" in its place. The text that
+  follows now starts where that "?" ends, so it no longer overlaps or leaves a gap.
+- **Stylesheet text no longer prints on a document.** A `<style>` or `<style-sheets>` element
+  placed inside a section or a block used to print its stylesheet text on the page. It is now
+  left out of the rendered document.
+- **Layouts you already published keep working.** They stop printing that text, and you do not
+  need to change anything.
+- **A misplaced style declaration is now reported when you validate or publish.** Re-publishing a
+  layout that holds a `<style>` or `<style-sheets>` element in the wrong place now fails with an
+  `LF-UNSUP` error. The message names the element and the places that are allowed: directly under
+  the template root, or directly inside the header, body, footer, continuation header or
+  continuation footer.
+- **Number format pictures no longer crash and are honored as written.** A picture such as
+  `<Precision,2:2><Integer Thousand><Decimals>` used to fail with "Index was outside the bounds of
+  the array". It now prints the number as the picture says, thousands separators included.
+  Decimal output uses '.' as the decimal separator and ',' as the thousands separator in every
+  language. **A negative amount, for example a credit amount, prints without its minus unless the
+  picture contains `<Sign>`, as in Business Central.** `<Precision,min:max>` with min larger than
+  max rounds to max and pads to min. Precision and `Decimals,n` are limited to 25. A picture the
+  layout cannot apply gets a validation error, and the value prints as its raw text. Running totals
+  on pre-formatted text columns (`data-accumulate`) remain unsupported.
+
+### Security
+
+- **Users who hold only the Pageworks permission set can no longer change default report layouts on
+  the Report Layouts page.** The set no longer grants direct access to report layouts and report layout
+  selections. Set a layout as default from the Pageworks Layout Studio instead, or assign a permission
+  set that grants report layout selection, such as D365 BASIC. If you made a copy of the Pageworks
+  permission set, the copy keeps the old direct grants on the two layout tables; remove them from the
+  copy. Publishing a layout through the external layout API (publishLayout) still needs the Pageworks
+  permission set, or a set that grants more, in addition to the Pageworks External Layout API
+  permission set.
+
 ## 1.0.123.0 — 2026-11-26
 
 ### Added
