@@ -6,6 +6,36 @@ learn more. For the complete, terse technical change record, see the
 
 ## This release
 
+### Faster rendering for layouts with many data bindings
+
+Pageworks now reads each dataset value once per document, instead of searching the dataset
+again for every field placeholder. On an invoice layout with many header fields, rendering
+takes about 40% less time. The printed document is unchanged. Transparent PNG images also
+load faster the first time they are used.
+
+→ [Template language reference](/reference/template-language)
+
+### Clearer errors for images that cannot be used
+
+When an image cannot be used, the error now names the image and says how to fix it. This
+covers a PNG file that is cut short or damaged, a PNG whose bit depth the PNG standard
+does not allow for its color type, and a transparent PNG that is too wide. Before, such a
+file could print with part of the image missing or as a wrong image.
+
+→ [Template language reference](/reference/template-language)
+
+### One warning for each character a font cannot draw
+
+Validate Layout and publishing now warn once for each character that a chosen font cannot
+draw. The warning names the character, its code, the font and style, and where it is used.
+It covers text in a chosen font and default text. It never blocks publishing.
+
+→ [Fonts guide](/guides/fonts)
+
+## Earlier releases
+
+### Highlights of 1.0.142 and 1.0.150
+
 ### Remove a license and order again — Licensing
 
 A license admin can now choose **Remove license** on the license page in a production
@@ -40,8 +70,6 @@ printed. Common punctuation such as an em dash and currency signs such as the eu
 now render with custom fonts.
 
 → [Fonts guide](/guides/fonts)
-
-## Earlier releases
 
 ### Licensing through Keygen — order inside Business Central
 
