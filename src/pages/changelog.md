@@ -19,6 +19,17 @@ now works differently), **Deprecated** (things that still work but will go away)
 
 Merged and slated for the next version — not yet on AppSource.
 
+## 1.0.158.0 — 2026-12-09
+
+### Changed
+
+- **Layout validation now warns once for each character a font cannot draw.** The warning names the character, its code, the font and style, and where it is used. It covers text in a chosen font as well as default text. Before, it warned once per paragraph, for default text only. Rendering and the Layout Studio preview no longer show this warning; it comes from Validate Layout and publishing, and it never blocks publishing.
+- **A PNG file that is cut short is now rejected with an error that says the image is damaged.** Before, such a file could print with part of the image missing. A damaged PNG whose chunk length or image size is out of range now gets the same error, instead of "Arithmetic operation resulted in an overflow."
+- **Transparent PNG images load faster on first use.**
+- **When an image cannot be used, the error now names the image and says how to fix it.** A PNG file whose bit depth the PNG standard does not allow for its color type is now rejected with that error instead of printing as a wrong image.
+- **Very wide transparent PNG images are now rejected with an error that names the image.** A typical PNG with transparency can be up to 124,999 pixels wide.
+- **Faster rendering for layouts with many data bindings.** Pageworks now reads each dataset value it needs once per document, instead of searching the dataset again for every field placeholder. On an invoice layout with many header fields, rendering takes about 40% less time. The printed document is unchanged.
+
 ## 1.0.150.0 — 2026-12-08
 
 ### Added
