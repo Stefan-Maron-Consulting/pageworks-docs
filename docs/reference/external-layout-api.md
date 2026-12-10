@@ -83,6 +83,21 @@ Every action either returns its result, or fails with an OData error whose messa
 shaped `<code>: <message>` — a machine-checkable code, a colon, then a human-readable
 explanation. The possible codes are listed with each action below.
 
+### Renders never change your data
+
+API renders never change "No. Printed" on a posted document, and they save no other
+change that the report makes while it runs. Only printing the report in Business Central
+counts as a print.
+
+Some reports cannot be rendered this way. Printing them in Business Central is not
+affected.
+
+- **Reports that run a codeunit and check its result cannot be captured.**
+  `renderTemplate` and `renderTemplateWithDiagnostics` return the error code
+  `reportNotCapturable` for them. `publishLayout` still publishes a layout for such a
+  report, but it cannot check the template's bindings against the report's data.
+- **Reports that open a dialog while they run cannot be captured.**
+
 ### `renderTemplate`
 
 Renders draft template text against a report and returns the resulting document.
@@ -98,7 +113,7 @@ needed.
 Returns the rendered document as base64 text (PDF).
 
 Failure codes: `reportNotFound`, `invalidFilter`, `templateParseError`,
-`missingAssetReference`, `notLicensed`.
+`missingAssetReference`, `reportNotCapturable`, `notLicensed`.
 
 :::tip[Some reports genuinely need filter input before they can render]
 A report whose request page requires filter input to produce any data (e.g. a document
@@ -263,6 +278,13 @@ Failure codes: `reportNotFound`, `templateParseError`, `missingAssetReference`,
 needs the **Pageworks** permission set (or a set that grants more). With only the
 **Pageworks External Layout API** permission set, the call fails with a permission
 error and no layout is written.
+
+### Checking a template from AL
+
+An AL extension can check a template with the `PageworksValidator.Validate` procedure.
+If you call it with a report while your own transaction has unsaved changes, it skips
+the checks against the report's data and returns the warning `LF-PREVIEW-UNSAVED`. Save
+your changes first, then call it again to run those checks.
 
 ## 4. Dataset field configuration (custom fields without AL)
 
