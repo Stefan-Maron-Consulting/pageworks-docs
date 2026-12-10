@@ -96,7 +96,6 @@ affected.
   `renderTemplate` and `renderTemplateWithDiagnostics` return the error code
   `reportNotCapturable` for them. `publishLayout` still publishes a layout for such a
   report, but it cannot check the template's bindings against the report's data.
-- **Reports that open a dialog while they run cannot be captured.**
 
 ### `renderTemplate`
 
