@@ -85,6 +85,10 @@ explanation. The possible codes are listed with each action below.
 
 ### Renders never change your data
 
+:::note
+This applies from the release after 1.0.158.0.
+:::
+
 API renders never change "No. Printed" on a posted document, and they save no other
 change that the report makes while it runs. Only printing the report in Business Central
 counts as a print.
@@ -279,6 +283,10 @@ needs the **Pageworks** permission set (or a set that grants more). With only th
 error and no layout is written.
 
 ### Checking a template from AL
+
+:::note
+This applies from the release after 1.0.158.0.
+:::
 
 An AL extension can check a template with the `PageworksValidator.Validate` procedure.
 If you call it with a report while your own transaction has unsaved changes, it skips
