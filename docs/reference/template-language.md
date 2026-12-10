@@ -97,6 +97,34 @@ Only these elements are recognized. Anything else — `<script>`,
 | `<span>` | inline | generic inline style carrier |
 | `<img/>` | void — no children | embeds an image (JPEG or PNG); usable as block-level content or inline (e.g. as the sole content of a `<td>`) — see "Images" below |
 
+## Loose text next to blocks
+
+:::note
+This applies from the release after 1.0.158.0. Earlier releases reject loose text or inline
+tags next to a block in a `<div>` or `<section>` with `LF-UNSUP`.
+:::
+
+Loose text, `<span>`, `<strong>`, `<em>` and `<br/>` can stand next to blocks such as a
+`<table>` in a `<div>`, a `<section>`, the body, a header, a footer or a region. They print in
+the order you write them.
+
+```html
+<div>
+  VAT note
+  <table>...</table>
+  Total: <strong>{{Header.Total}}</strong>
+</div>
+```
+
+- Each run of text and inline tags prints as one paragraph. It takes the container's text style
+  and `format`, but not its padding, border, background, margin or width.
+- Inline tags next to each other share a line. Use `<p>` or `<br/>` to put them on separate
+  lines.
+- Alignment, padding, background, border and margin do not apply to `<span>`, `<strong>` or
+  `<em>`. Put them on a `<p>`. The template checker warns with `LF-INLINESTYLE`.
+- Text directly inside a `<table>` or `<tr>`, outside a cell, does not print. The template
+  checker warns with `LF-TABLETEXT`.
+
 ## Engine attributes (`data-*`)
 
 Six `data-*` attributes drive repetition, conditional display, and pagination. Each is

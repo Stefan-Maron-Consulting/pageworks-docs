@@ -18,6 +18,8 @@ an actionable message (Label with Comment) stating what failed AND what to do.
 | LF-FMT | Error | requested output format not served (Word/Excel) | supported format (PDF) + where to change |
 | LF-PREFIX | Error | RegisterSource prefix conflict | prefix + owning app |
 | LF-KEEPOV | Warning | keep-together group taller than one page (will break normally) | group location |
+| LF-INLINESTYLE | Warning | alignment, padding, background, border or margin on `<span>`, `<strong>` or `<em>`; it does not print. Put it on a `<p>`. From the release after 1.0.158.0. | the style property and the element |
+| LF-TABLETEXT | Warning | text directly inside a `<table>` or `<tr>`, outside a cell; it does not print. From the release after 1.0.158.0. | the first characters of the text, the element and its `data-each` value if any |
 | LF-CHARS | Warning | template/static text contains characters that neither Helvetica nor the bundled Source Sans 3 can show (default-font text only). Characters Helvetica lacks but Source Sans 3 has print in Source Sans 3 and raise no warning. | location; note that the characters print as `?` |
 | LF-COLSPAN | Error | a `<tr>`'s cell colspan sum (occupancy-adjusted for any active rowspan) ≠ the table's declared column count | the row + actual vs. expected column count |
 | LF-NESTDEPTH | Error | containing-block nesting depth (table/div/section/td/th boundaries from the document root) exceeds 8 | the offending element location + the configured limit (8) |
