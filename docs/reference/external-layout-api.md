@@ -40,19 +40,27 @@ Every endpoint below is served under:
 This applies from the release after 1.0.158.0.
 :::
 
-Give the user or application identity that calls this API the following:
+What the user or application identity needs depends on the calls it makes.
 
-1. Microsoft's **LOGIN** permission set.
-2. The **Pageworks External Layout API** permission set.
-3. Your own permission sets that let a person run the report you render or publish for,
-   and read the data of that report.
-4. If you use [Dataset Fields](/guides/dataset-fields), read access to the tables those
-   fields read. Without it, such a field can print blank or zero.
+| Calls | Permission sets to assign |
+|---|---|
+| Read, filter, and schema calls: `GET` on every API page described here, `getFilterShape`, `buildFilterParams`, `discoverDatasetSchema` | Microsoft's **LOGIN** and **Pageworks External Layout API** |
+| Writing, publishing, and rendering: `POST`, `PATCH`, and `DELETE` on the API pages, `publishLayout`, `renderTemplate`, `renderTemplateWithDiagnostics` | Microsoft's **LOGIN**, Microsoft's **D365 BASIC**, and **Pageworks External Layout API** |
 
-The **Pageworks External Layout API** permission set covers every action and API page
-described here. It is separate from the broader **Pageworks** permission set, and it does
-**not** grant access to Pageworks's interactive pages. It also does **not** let the user
-run any report.
+**D365 BASIC** grants Execute on all objects. For a user who has it, the **Pageworks
+External Layout API** set adds only the rights on Pageworks table data.
+
+To render and publish, the user also needs the following from your own permission sets:
+
+- Read rights on the data of the report. The **Pageworks External Layout API** set grants
+  none.
+- If you use [Dataset Fields](/guides/dataset-fields), read rights on the tables those
+  fields read. Without them, such a field can print blank or zero with no error, or the
+  call can fail.
+
+The **Pageworks External Layout API** permission set is separate from the broader
+**Pageworks** permission set, and it does **not** grant access to Pageworks's interactive
+pages.
 
 :::caution[A missing report right does not show as a permission error]
 A render that lacks a right to the report or its data fails with the error code
@@ -302,8 +310,9 @@ Failure codes: `reportNotFound`, `templateParseError`, `missingAssetReference`,
 This applies from the release after 1.0.158.0.
 :::
 
-The permissions listed in [Enabling access](#1-enabling-access) are enough to publish.
-The calling identity does not need the **Pageworks** permission set. Without report
+Publishing needs **LOGIN**, **D365 BASIC**, and the **Pageworks External Layout API**
+permission set, as listed in [Enabling access](#1-enabling-access). The calling identity
+does not need the **Pageworks** permission set. Without report
 rights, `publishLayout` still succeeds, but it does not check the template's data fields.
 
 ### Checking a template from AL
