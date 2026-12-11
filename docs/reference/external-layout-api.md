@@ -62,11 +62,9 @@ The **Pageworks External Layout API** permission set is separate from the broade
 **Pageworks** permission set, and it does **not** grant access to Pageworks's interactive
 pages.
 
-:::caution[A missing report right does not show as a permission error]
-A render that lacks a right to the report or its data fails with the error code
-`invalidFilter`. If you get `invalidFilter`, check the report rights too, not only your
-filter. Without report rights, `publishLayout` still succeeds, but it does not check the
-template's data fields.
+:::caution[A missing report right may not show as a permission error]
+If a render fails with the error code `invalidFilter`, check that the user has the rights
+to the report and its data, not only that your filter is correct.
 :::
 
 If you copied the **Pageworks External Layout API** permission set into your own
@@ -312,8 +310,7 @@ This applies from the release after 1.0.158.0.
 
 Publishing needs **LOGIN**, **D365 BASIC**, and the **Pageworks External Layout API**
 permission set, as listed in [Enabling access](#1-enabling-access). The calling identity
-does not need the **Pageworks** permission set. Without report
-rights, `publishLayout` still succeeds, but it does not check the template's data fields.
+does not need the **Pageworks** permission set.
 
 ### Checking a template from AL
 
