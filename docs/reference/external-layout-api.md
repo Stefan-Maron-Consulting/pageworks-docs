@@ -36,13 +36,34 @@ Every endpoint below is served under:
 
 ## 1. Enabling access
 
-Assign the **Pageworks External Layout API** permission set to the user or application
-identity that will call this API. It's a dedicated, minimal grouping — separate from
-Pageworks's own broader internal permissions — that grants only what these endpoints
-need: the action entry points below, read access to the `pageworksReports` discovery
-list, and read/insert/modify/delete on the asset and dataset-field-configuration entity
-sets. It does **not** grant access to Pageworks's interactive pages or any other part of
-the app.
+:::note
+This applies from the release after 1.0.158.0.
+:::
+
+Give the user or application identity that calls this API the following:
+
+1. Microsoft's **LOGIN** permission set.
+2. The **Pageworks External Layout API** permission set.
+3. Your own permission sets that let a person run the report you render or publish for,
+   and read the data of that report.
+4. If you use [Dataset Fields](/guides/dataset-fields), read access to the tables those
+   fields read. Without it, such a field can print blank or zero.
+
+The **Pageworks External Layout API** permission set covers every action and API page
+described here. It is separate from the broader **Pageworks** permission set, and it does
+**not** grant access to Pageworks's interactive pages. It also does **not** let the user
+run any report.
+
+:::caution[A missing report right does not show as a permission error]
+A render that lacks a right to the report or its data fails with the error code
+`invalidFilter`. If you get `invalidFilter`, check the report rights too, not only your
+filter. Without report rights, `publishLayout` still succeeds, but it does not check the
+template's data fields.
+:::
+
+If you copied the **Pageworks External Layout API** permission set into your own
+permission set, your copy does not get the new permissions. Assign the original set to
+the user as well.
 
 ## 2. Discovering reports
 
@@ -277,10 +298,13 @@ per report, not global.
 Failure codes: `reportNotFound`, `templateParseError`, `missingAssetReference`,
 `notLicensed`.
 
-`publishLayout` writes Business Central report layouts, so the calling identity also
-needs the **Pageworks** permission set (or a set that grants more). With only the
-**Pageworks External Layout API** permission set, the call fails with a permission
-error and no layout is written.
+:::note
+This applies from the release after 1.0.158.0.
+:::
+
+The permissions listed in [Enabling access](#1-enabling-access) are enough to publish.
+The calling identity does not need the **Pageworks** permission set. Without report
+rights, `publishLayout` still succeeds, but it does not check the template's data fields.
 
 ### Checking a template from AL
 
