@@ -19,6 +19,7 @@ an actionable message (Label with Comment) stating what failed AND what to do.
 | LF-PREFIX | Error | RegisterSource prefix conflict | prefix + owning app |
 | LF-KEEPOV | Warning | keep-together group taller than one page (will break normally) | group location |
 | LF-INLINESTYLE | Warning | alignment, padding, background, border or margin on `<span>`, `<strong>` or `<em>`; it does not print. Put it on a `<p>`. From the release after 1.0.158.0. | the style property and the element |
+| LF-DOCREPEAT | Warning | the report prints several documents at once (for example several posted invoices) and the page body has no `data-each` over the data item that holds one document, so only the first document prints. Add `data-each="<data item>"` to an element in the body. It never stops a print or a publish. From the release after 1.0.158.0. | the name of the data item to repeat over |
 | LF-TABLETEXT | Warning | text directly inside a `<table>` or `<tr>`, outside a cell; it does not print. From the release after 1.0.158.0. | the first characters of the text, the element and its `data-each` value if any |
 | LF-CHARS | Warning | template/static text contains characters that neither Helvetica nor the bundled Source Sans 3 can show (default-font text only). Characters Helvetica lacks but Source Sans 3 has print in Source Sans 3 and raise no warning. | location; note that the characters print as `?` |
 | LF-COLSPAN | Error | a `<tr>`'s cell colspan sum (occupancy-adjusted for any active rowspan) ≠ the table's declared column count | the row + actual vs. expected column count |
@@ -84,7 +85,7 @@ stylesheet-registration time instead of at template-validation time.
 
 | Code | Severity | Condition | Message must include |
 |---|---|---|---|
-| LF-QR-EMPTY | Error | the `<qr>` element's resolved `value` is empty at render time | identifies the failing `<qr>` element |
+| LF-QR-EMPTY | Error | the `<qr>` element's resolved `value` is empty at render time. In a print of several documents, the message also says which document it belongs to, for example "document 2 of 3 in this print", and its document number where the report has one. From the release after 1.0.158.0. | identifies the failing `<qr>` element and the document |
 | LF-QR-OVERFLOW | Error | the resolved `value`, at its densest available segmentation, needs more bits to encode than version 10's capacity at the requested `ec-level` | bits needed vs. bits available at that EC level, and the EC level code |
 | LF-QR-MODULESIZE | Error | an explicit `module-size` attribute resolves to zero or a negative point value | the requested module size |
 | LF-QR-BOXTOOSMALL | Error | the `<qr>` element's available box is too small to draw the resolved matrix (including its mandatory 4-module quiet zone) at even 1pt per module | the available box dimensions, the matrix dimension, and the total modules-per-side including quiet zone |

@@ -169,7 +169,7 @@ leave a blank gap where it would have been.
 | Form | Meaning |
 |---|---|
 | `data-if="{{Column}}"` | show when `Column` (current `data-each` row) is truthy |
-| `data-if="{{DataItem.Column}}"` | show when `Column` (first row of `DataItem`, the header-data pattern) is truthy |
+| `data-if="{{DataItem.Column}}"` | show when `Column` of `DataItem` is truthy; which row it reads is described in [Which row a value comes from](#which-row-a-value-comes-from) |
 | `data-if="!{{Column}}"` | negation — show when the value is **falsy** instead |
 
 A value is **falsy** — the element is hidden — when it is an empty string, a number equal
@@ -207,7 +207,7 @@ for example `Nein`, counts as true. This limit will be lifted. No date is set.
 | Syntax | Valid context | Resolves to |
 |---|---|---|
 | `{{Column}}` | inside a `data-each` scope | the column value of the current row |
-| `{{DataItem.Column}}` | anywhere | the column value of the **first** row of that data item (the header-data pattern — e.g. printing a customer name once from a repeating dataset) |
+| `{{DataItem.Column}}` | anywhere | the column value of that data item, read from the row that is being printed; outside a repeating section, from the first row. See [Which row a value comes from](#which-row-a-value-comes-from) |
 | `{{ColumnCaption}}` / `{{DataItem.ColumnCaption}}` | wherever `{{Column}}` / `{{DataItem.Column}}` is valid | that column's **caption** (its field label) instead of its value — for a report column that exposes one via `IncludeCaption`. Append the literal suffix `Caption` to the column name; each column's caption is independently addressable, not a shared slot |
 | `{{PAGE}}` | anywhere (typically header/footer) | the current page number |
 | `{{NUMPAGES}}` | anywhere (typically header/footer) | the total page count |
@@ -237,6 +237,116 @@ never executes and is never interpreted as HTML — there is no injection surfac
 unresolved `{{> name}}` (no baseline and no tenant override) is an `LF-PARTIAL` error; a
 Block include chain that cycles back on itself is an `LF-CYCLE` error naming the
 chain.
+
+## Which row a value comes from
+
+:::note
+This applies from the release after 1.0.158.0. Earlier releases read `{{DataItem.Column}}` from
+the first row of the whole print, so later documents could show the first document's values.
+:::
+
+### Which row `{{DataItem.Column}}` reads
+
+Inside a repeating section (`data-each`), `{{DataItem.Column}}` reads from the row that is being printed.
+
+- If the data item is the current row, or a parent of it, you get that row's value. On a sales invoice, `{{Header.DocumentNo}}` inside a line shows the number of the invoice the line belongs to.
+- If the data item is below the current row, you get the first matching row under the current row.
+- If the data item is in another part of the same document, you get the first matching row of that document.
+- If the data item belongs to no document, such as company data, you get its first row.
+
+When you nest repeating sections, the innermost row counts. Outside every repeating section, the
+first row is used, as before.
+
+### When a value is blank
+
+The value is blank when the current row or document has no matching entry, or the entry is empty.
+Pageworks does not take the value from another row or another document. For example, a line
+without a shipment line prints no shipment value, even if the line above it has one. This also
+applies to a one-document print.
+
+- The text around a blank value still prints. `data-if` hides the element for a blank value, or
+  shows it when the condition starts with `!`. An image is not drawn, and a barcode has no bars.
+- A QR code with other text around the value encodes only that text. A QR code that consists of
+  the value alone cannot be empty: the print stops with `LF-QR-EMPTY`, and the error says which
+  document it belongs to, for example "document 2 of 3 in this print".
+- If no row of the data item exists anywhere in the print, the print can stop with `LF-BIND`,
+  which says the value cannot be found.
+
+### Printing several documents
+
+To print every document, add `data-each` with the name of the data item that holds one document
+(`Header` on a sales invoice) to an element in the page body. A `data-each` in a header, footer or
+positioned region does not count. Without one in the body, only the first document prints, and
+Pageworks warns you with `LF-DOCREPEAT`. The warning does not stop a print or a publish.
+
+### Header, footer and positioned regions
+
+The header, footer, continuation header, continuation footer and positioned regions show the
+**first** document on every page.
+
+To show the document of each page, add `data-page-context="true"` to a repeating `div`, `section`
+or `tr` in the body. Positioned regions need it too. Values that belong to no document, such as
+company data, still print.
+
+A page shows the document it started with. If one document ends and the next one starts on the
+same page, the page shows the first of the two.
+
+On a block:
+
+```xml
+<template>
+  <header>
+    <p>Invoice {{DocumentNo}}</p>
+  </header>
+  <body>
+    <div data-each="Header" data-page-context="true">
+      <table style="width:100%">
+        <tr data-each="Line"><td>{{Description_Line}}</td></tr>
+      </table>
+    </div>
+  </body>
+</template>
+```
+
+On a table row, when each document is one row of a table:
+
+```xml
+<template>
+  <header>
+    <p>Invoice {{DocumentNo}}</p>
+  </header>
+  <body>
+    <table style="width:100%">
+      <tr data-each="Header" data-page-context="true"><td>{{DocumentNo}}</td></tr>
+    </table>
+  </body>
+</template>
+```
+
+On the lines, so that the header follows the line a page starts with. It reads that line first,
+then the invoice the line belongs to. It never reads another invoice:
+
+```xml
+<template>
+  <header>
+    <p>Invoice {{DocumentNo}}</p>
+  </header>
+  <body>
+    <div data-each="Header">
+      <table style="width:100%">
+        <tr data-each="Line" data-page-context="true"><td>{{Description_Line}}</td></tr>
+      </table>
+    </div>
+  </body>
+</template>
+```
+
+### Known limits
+
+- The space for the header and footer is measured from the first document. If a later document has
+  a taller header or footer, for example a longer address, it can overlap the page body.
+- Page numbers, running totals and continuation headers and footers are counted across the whole
+  print, not per document.
 
 ## Reusable Blocks with parameters
 
