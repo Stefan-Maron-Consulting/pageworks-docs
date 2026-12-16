@@ -64,7 +64,7 @@ styles work. You do not need to change your template.
 - **A font-family you set never switches.** Text with a font-family set keeps that font.
 - **A font-family applies to everything inside the element.** Text that takes its font
   this way and cannot be printed in it prints in the default font, and can then switch to
-  Source Sans 3 like other text with no font set. (From the release after 1.0.158.0.)
+  Source Sans 3 like other text with no font set. (From release 1.0.196.0.)
 - **Some characters still print "?".** Source Sans 3 lacks CJK, emoji, and some rare
   letters. The design-time warning appears only for characters neither font can show.
 - **Limit of 254 distinct characters.** Per document and style, at most 254 distinct

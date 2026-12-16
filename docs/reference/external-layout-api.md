@@ -37,7 +37,7 @@ Every endpoint below is served under:
 ## 1. Enabling access
 
 :::note
-This applies from the release after 1.0.158.0.
+This applies from release 1.0.196.0.
 :::
 
 What the user or application identity needs depends on the calls it makes.
@@ -113,7 +113,7 @@ explanation. The possible codes are listed with each action below.
 ### Renders never change your data
 
 :::note
-This applies from the release after 1.0.158.0.
+This applies from release 1.0.196.0.
 :::
 
 API renders never change "No. Printed" on a posted document, and they save no other
@@ -143,7 +143,7 @@ needed.
 Returns the rendered document as base64 text (PDF).
 
 An API render takes its number and date format from the region of the report run behind it,
-else the default format. From the release after 1.0.158.0.
+else the default format. From release 1.0.196.0.
 
 Failure codes: `reportNotFound`, `invalidFilter`, `templateParseError`,
 `missingAssetReference`, `reportNotCapturable`, `notLicensed`.
@@ -201,7 +201,7 @@ Confirmed diagnostic codes and what triggers them:
 
 | Code | Fires when |
 |---|---|
-| `contentOutsidePageMargin` | Content outside a `<region>` extends past the page margin on any side. From the release after 1.0.158.0, content inside a `<region>` is not reported. |
+| `contentOutsidePageMargin` | Content outside a `<region>` extends past the page margin on any side. From release 1.0.196.0, content inside a `<region>` is not reported. |
 | `rowContentOverflow` | Content inside a table row extends past that row's own edge (e.g. an image wider than its column). |
 
 :::caution[`unresolvedBinding` is not a soft diagnostic]
@@ -308,7 +308,7 @@ Failure codes: `reportNotFound`, `templateParseError`, `missingAssetReference`,
 `notLicensed`, `layoutNameInUse`.
 
 :::note
-This applies from the release after 1.0.158.0.
+This applies from release 1.0.196.0.
 :::
 
 `publishLayout` replaces only a Pageworks layout. If the name belongs to a layout that is not a
@@ -318,7 +318,7 @@ companies keeps it available in all companies, so a user who can publish can cha
 that another company prints with.
 
 :::note
-This applies from the release after 1.0.158.0.
+This applies from release 1.0.196.0.
 :::
 
 Publishing needs **LOGIN**, **D365 BASIC**, and the **Pageworks External Layout API**
@@ -328,7 +328,7 @@ does not need the **Pageworks** permission set.
 ### Checking a template from AL
 
 :::note
-This applies from the release after 1.0.158.0.
+This applies from release 1.0.196.0.
 :::
 
 An AL extension can check a template with the `PageworksValidator.Validate` procedure.

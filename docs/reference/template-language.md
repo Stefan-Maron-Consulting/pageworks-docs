@@ -33,10 +33,10 @@ Every template starts with a single `<template>` root element:
 |---|---|---|---|
 | `page-size` | `A4`, `Letter`, or the **name** of a custom page size defined in Business Central | `A4` | A4 = 595.28×841.89 pt, Letter = 612×792 pt. See "Custom page sizes" below. |
 | `orientation` | `portrait`, `landscape` | `portrait` | swaps width/height |
-| `height` | `auto` | not set | the document renders as one page that grows with its content. The page size height is the minimum: shorter content keeps that height. The footer and `bottom` regions sit at the bottom of the grown page, and the header and top-positioned regions stay at the top. A `bottom` region adds its height plus its inset to the page, and with several the largest counts. `{{NUMPAGES}}` is 1. A page cannot be taller than 14,400 pt: if the content needs more, the document prints on normal pages as without `height`, and Pageworks sends a warning to telemetry. From the release after 1.0.158.0, the Layout Studio preview also shows the warning `LF-AUTOHEIGHT`. A template with `height="auto"` cannot contain `data-break`; validation reports an error. |
+| `height` | `auto` | not set | the document renders as one page that grows with its content. The page size height is the minimum: shorter content keeps that height. The footer and `bottom` regions sit at the bottom of the grown page, and the header and top-positioned regions stay at the top. A `bottom` region adds its height plus its inset to the page, and with several the largest counts. `{{NUMPAGES}}` is 1. A page cannot be taller than 14,400 pt: if the content needs more, the document prints on normal pages as without `height`, and Pageworks sends a warning to telemetry. From release 1.0.196.0, the Layout Studio preview also shows the warning `LF-AUTOHEIGHT`. A template with `height="auto"` cannot contain `data-break`; validation reports an error. |
 | `margin` | number (pt) | `56.7` (2 cm) | uniform margin on all four sides |
 | `margin-top`, `margin-right`, `margin-bottom`, `margin-left` | number (pt) | value of `margin` | per-side override |
-| `style` | `font-family` only | none | sets one font for the whole document. From the release after 1.0.158.0. |
+| `style` | `font-family` only | none | sets one font for the whole document. From release 1.0.196.0. |
 
 ## Custom page sizes
 
@@ -101,7 +101,7 @@ Only these elements are recognized. Anything else — `<script>`,
 ## Loose text next to blocks
 
 :::note
-This applies from the release after 1.0.158.0. Earlier releases reject loose text or inline
+This applies from release 1.0.196.0. Earlier releases reject loose text or inline
 tags next to a block in a `<div>` or `<section>` with `LF-UNSUP`.
 :::
 
@@ -242,7 +242,7 @@ chain.
 ## Which row a value comes from
 
 :::note
-This applies from the release after 1.0.158.0. Earlier releases read `{{DataItem.Column}}` from
+This applies from release 1.0.196.0. Earlier releases read `{{DataItem.Column}}` from
 the first row of the whole print, so later documents could show the first document's values.
 :::
 
@@ -568,7 +568,7 @@ template vocabulary (block elements, bindings, `data-*` attributes, `style="..."
   content area's flowed-layout cursor, margins, or pagination — unaffected flowed
   content coexists on the same page as one or more regions.
 - Regions are drawn after the page body. A tool that reads the text of the PDF in stored
-  order finds region text after body text. From the release after 1.0.158.0.
+  order finds region text after body text. From release 1.0.196.0.
 - Missing both `x`/`right` for the horizontal axis, missing both `y`/`bottom` for the
   vertical axis, supplying both alternatives for the same axis, missing `width`/`height`,
   or a non-numeric value, is `LF-UNSUP`.
@@ -736,7 +736,7 @@ of stacking — e.g. a VAT breakdown table beside a totals box.
   on its row, exactly as before this feature existed — byte-identical output for any
   template that declares no adjacent-block `width`.
 - **A width without a neighbor does nothing**: when only one block declares a percentage
-  `width`, it renders at full width. The template checker warns with `LF-WIDTH`. From the release after 1.0.158.0.
+  `width`, it renders at full width. The template checker warns with `LF-WIDTH`. From release 1.0.196.0.
 - **Adjacency, not wrapping**: there is no wrapping "row" element — the engine infers the
   row from consecutive siblings that each declare `width`. An HTML comment between them is
   fine; an undeclared-width sibling in between breaks the run, and every block in that
@@ -893,7 +893,7 @@ margin. A `<table>` has a default gap of 4 pt above it and 8 pt below it. A decl
 table, and any row background in it, reach the top edge, and `margin-bottom: 0` ends the
 table at its last row. A table without the property keeps the gap. A table's `margin-top` and
 `margin-bottom` also work inside a header or footer band. Replacing the gap below a table with
-`margin-bottom` applies from the release after 1.0.158.0. Earlier releases add the margin to
+`margin-bottom` applies from release 1.0.196.0. Earlier releases add the margin to
 the 8 pt gap. There is **no margin-collapsing** (deliberately unlike CSS): two
 adjacent declared margins — one element's `margin-bottom` and the next's `margin-top` —
 both apply in full. Margin is an outer flow gap, **excluded** from the element's own
@@ -1055,7 +1055,7 @@ rejected when you save it.
 ### Numbers and dates follow the Format Region
 
 :::note
-This applies from the release after 1.0.158.0. Earlier releases always use `.` for decimals and `,` for
+This applies from release 1.0.196.0. Earlier releases always use `.` for decimals and `,` for
 thousands, and a date picture leaves a date column unchanged.
 :::
 
@@ -1167,7 +1167,7 @@ preferred, readable form to write.
 ### A font applies to everything inside the element
 
 :::note
-This applies from the release after 1.0.158.0. In earlier releases only inline tags take
+This applies from release 1.0.196.0. In earlier releases only inline tags take
 the font of the element around them.
 :::
 

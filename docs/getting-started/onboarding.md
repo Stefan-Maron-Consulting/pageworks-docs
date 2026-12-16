@@ -273,8 +273,8 @@ Two entry points inside Business Central:
 
 - **Validate Layout** page: enter a Report ID, paste or **Import** your template text,
   choose **Validate**. Findings open in the **Pageworks Findings** list (severity, code,
-  message, location). Search for **Validate Layout** in **Tell Me** (from the release after
-  1.0.158.0), or use Layout Studio for an in-context edit-and-validate loop. From the same
+  message, location). Search for **Validate Layout** in **Tell Me** (from release
+  1.0.196.0), or use Layout Studio for an in-context edit-and-validate loop. From the same
   release, Layout Studio has these actions:
   - **Regenerate** renders the template with the report data captured earlier. The report runs
     again only when no data is captured yet, or when the report or its filters changed. After a
@@ -292,8 +292,7 @@ Two entry points inside Business Central:
 dataset, the validator runs a throwaway render of that report in the background. This
 means the report must be executable by the validating user without mandatory request-page
 input, and its `OnPreReport`/trigger code does execute during validation. If the probe
-cannot run, all other checks still execute — only binding resolution is skipped. From the
-release after 1.0.158.0, validation and previews never change "No. Printed" or other data.
+cannot run, all other checks still execute — only binding resolution is skipped. From release 1.0.196.0, validation and previews never change "No. Printed" or other data.
 
 Reading findings:
 
@@ -318,7 +317,7 @@ The assignable **Pageworks** permission set is only needed for people who
 *administer* the engine: managing Blocks on the Pageworks Blocks page or running
 the validation pages. It does not let users change default layouts on the standard
 Report Layouts page. To make a Pageworks layout the default, use **Set as Default** in
-the Pageworks Layout Studio. From the release after 1.0.158.0, **Set as Default Layout**
+the Pageworks Layout Studio. From release 1.0.196.0, **Set as Default Layout**
 accepts only Pageworks layouts that the current company can use, and saving from Layout Studio
 never replaces a layout that is not a Pageworks layout or that belongs to another company.
 
@@ -338,7 +337,7 @@ carry only ids, names, counts, and durations. Useful for diagnosing unattended
 | `LF0004` | Partial registered | `appId`, `prefix`, `partialCount` |
 | `LF0005` | Image asset registered (`RegisterImage`) | `appId`, `prefix`, `imageCount` |
 | `LF0006` | Font asset registered (`RegisterFont`) | `appId`, `prefix`, `fontCount` |
-| `LF0018` | Layout saved through the API or Layout Studio. From the release after 1.0.158.0. | `reportId`, `source`, `replacedExisting` |
+| `LF0018` | Layout saved through the API or Layout Studio. From release 1.0.196.0. | `reportId`, `source`, `replacedExisting` |
 
 The full reference, including AI-destination routing for your own tenant, is in the
 [Telemetry guide](/guides/telemetry). Example KQL to watch for failing renders:

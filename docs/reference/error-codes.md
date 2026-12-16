@@ -18,10 +18,10 @@ an actionable message (Label with Comment) stating what failed AND what to do.
 | LF-FMT | Error | requested output format not served (Word/Excel) | supported format (PDF) + where to change |
 | LF-PREFIX | Error | RegisterSource prefix conflict | prefix + owning app |
 | LF-KEEPOV | Warning | keep-together group taller than one page (will break normally) | group location |
-| LF-WIDTH | Warning | only one block declares a percentage `width`, with no neighbor to share the row; the width has no effect. From the release after 1.0.158.0. | the element |
-| LF-INLINESTYLE | Warning | alignment, padding, background, border or margin on `<span>`, `<strong>` or `<em>`; it does not print. Put it on a `<p>`. From the release after 1.0.158.0. | the style property and the element |
-| LF-DOCREPEAT | Warning | the report prints several documents at once (for example several posted invoices) and the page body has no `data-each` over the data item that holds one document, so only the first document prints. Add `data-each="<data item>"` to an element in the body. It never stops a print or a publish. From the release after 1.0.158.0. | the name of the data item to repeat over |
-| LF-TABLETEXT | Warning | text directly inside a `<table>` or `<tr>`, outside a cell; it does not print. From the release after 1.0.158.0. | the first characters of the text, the element and its `data-each` value if any |
+| LF-WIDTH | Warning | only one block declares a percentage `width`, with no neighbor to share the row; the width has no effect. From release 1.0.196.0. | the element |
+| LF-INLINESTYLE | Warning | alignment, padding, background, border or margin on `<span>`, `<strong>` or `<em>`; it does not print. Put it on a `<p>`. From release 1.0.196.0. | the style property and the element |
+| LF-DOCREPEAT | Warning | the report prints several documents at once (for example several posted invoices) and the page body has no `data-each` over the data item that holds one document, so only the first document prints. Add `data-each="<data item>"` to an element in the body. It never stops a print or a publish. From release 1.0.196.0. | the name of the data item to repeat over |
+| LF-TABLETEXT | Warning | text directly inside a `<table>` or `<tr>`, outside a cell; it does not print. From release 1.0.196.0. | the first characters of the text, the element and its `data-each` value if any |
 | LF-CHARS | Warning | template/static text contains characters that neither Helvetica nor the bundled Source Sans 3 can show (default-font text only). Characters Helvetica lacks but Source Sans 3 has print in Source Sans 3 and raise no warning. | location; note that the characters print as `?` |
 | LF-COLSPAN | Error | a `<tr>`'s cell colspan sum (occupancy-adjusted for any active rowspan) ≠ the table's declared column count | the row + actual vs. expected column count |
 | LF-NESTDEPTH | Error | containing-block nesting depth (table/div/section/td/th boundaries from the document root) exceeds 8 | the offending element location + the configured limit (8) |
@@ -56,7 +56,7 @@ an actionable message (Label with Comment) stating what failed AND what to do.
 
 `LF-FONT-VARIANT` and the three `LF-SCRIPT-*` codes are errors for a font set on the element
 itself. When the element takes the font from a surrounding element, the layout check reports
-a warning, and the text prints in the default font. From the release after 1.0.158.0.
+a warning, and the text prints in the default font. From release 1.0.196.0.
 
 These do not apply to text with no font set. That text prints in Helvetica, or in the bundled
 Source Sans 3 for characters Helvetica cannot show. Characters neither font has print as `?`
@@ -69,7 +69,7 @@ section for the full in-scope/out-of-scope script table and the two asset limits
 | Code | Severity | Condition | Message must include |
 |---|---|---|---|
 | LF-BARCODE-ENCODE | Error | a run is bound to a font asset coupled to a barcode symbology (`Interpreter <> None`) and the raw value fails that symbology's `Encode` — invalid charset, wrong length, or bad check digit — at render time | the font family + symbology + the underlying encode failure text |
-| LF-BARCODE-FORMAT | Warning | text in a barcode font has a number picture other than `<Standard Format,9>`. A decimal comma can make the barcode unreadable. From the release after 1.0.158.0. | the element, the font family and the picture |
+| LF-BARCODE-FORMAT | Warning | text in a barcode font has a number picture other than `<Standard Format,9>`. A decimal comma can make the barcode unreadable. From release 1.0.196.0. | the element, the font family and the picture |
 
 See the [Barcodes guide](/guides/barcodes) for how render-time auto-encode works. This is distinct
 from an error raised by calling `Symbology.Encode(...)` yourself in a report/dataset column (the
@@ -91,7 +91,7 @@ stylesheet-registration time instead of at template-validation time.
 
 | Code | Severity | Condition | Message must include |
 |---|---|---|---|
-| LF-QR-EMPTY | Error | the `<qr>` element's resolved `value` is empty at render time. In a print of several documents, the message also says which document it belongs to, for example "document 2 of 3 in this print", and its document number where the report has one. From the release after 1.0.158.0. | identifies the failing `<qr>` element and the document |
+| LF-QR-EMPTY | Error | the `<qr>` element's resolved `value` is empty at render time. In a print of several documents, the message also says which document it belongs to, for example "document 2 of 3 in this print", and its document number where the report has one. From release 1.0.196.0. | identifies the failing `<qr>` element and the document |
 | LF-QR-OVERFLOW | Error | the resolved `value`, at its densest available segmentation, needs more bits to encode than version 10's capacity at the requested `ec-level` | bits needed vs. bits available at that EC level, and the EC level code |
 | LF-QR-MODULESIZE | Error | an explicit `module-size` attribute resolves to zero or a negative point value | the requested module size |
 | LF-QR-BOXTOOSMALL | Error | the `<qr>` element's available box is too small to draw the resolved matrix (including its mandatory 4-module quiet zone) at even 1pt per module | the available box dimensions, the matrix dimension, and the total modules-per-side including quiet zone |

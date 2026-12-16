@@ -33,8 +33,7 @@ already understands BC telemetry (Log Analytics, etc.) understands these events 
 `renderKind` is `print` for a report print and `design` for a Layout Studio preview or an API
 render. `reportAction` is the report action, for example `Print`, `Preview` or `SaveAsPdf`.
 `documentCount` is the number of documents in the dataset. These three dimensions, the render
-events for previews, API renders and failed dataset captures, and `LF0018` apply from the
-release after 1.0.158.0.
+events for previews, API renders and failed dataset captures, and `LF0018` apply from release 1.0.196.0.
 
 Event ID `LF0007` is retired and will not be reused. Do not build alerts or queries on it.
 

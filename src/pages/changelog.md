@@ -17,7 +17,7 @@ now works differently), **Deprecated** (things that still work but will go away)
 
 ## Unreleased
 
-Merged and slated for the next version — not yet on AppSource.
+## 1.0.196.0 — 2026-12-16
 
 ### Added
 

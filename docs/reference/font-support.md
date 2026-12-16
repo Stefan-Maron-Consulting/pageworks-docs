@@ -110,7 +110,7 @@ show CJK text, and the default font prints it as `?`.
 When an element takes its font from a surrounding element, these cases are warnings, and the
 text prints in the default font. See
 [A font applies to everything inside the element](/reference/template-language#a-font-applies-to-everything-inside-the-element).
-From the release after 1.0.158.0.
+From release 1.0.196.0.
 
 :::note[The default Helvetica path is different]
 This script-scope check applies only to text in a **custom** font-family. The default Helvetica
