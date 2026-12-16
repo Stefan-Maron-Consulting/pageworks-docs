@@ -62,9 +62,9 @@ styles work. You do not need to change your template.
 - **The switch is per run of text.** One such character moves the whole run. In
   "Café Maroń", both words print in Source Sans 3.
 - **A font-family you set never switches.** Text with a font-family set keeps that font.
-- **A font-family on a block does not pass down to child blocks.** Only inline children
-  inherit it. A paragraph inside a div with a font-family uses the default font, so it can
-  switch.
+- **A font-family applies to everything inside the element.** Text that takes its font
+  this way and cannot be printed in it prints in the default font, and can then switch to
+  Source Sans 3 like other text with no font set. (From the release after 1.0.158.0.)
 - **Some characters still print "?".** Source Sans 3 lacks CJK, emoji, and some rare
   letters. The design-time warning appears only for characters neither font can show.
 - **Limit of 254 distinct characters.** Per document and style, at most 254 distinct

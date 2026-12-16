@@ -19,6 +19,65 @@ now works differently), **Deprecated** (things that still work but will go away)
 
 Merged and slated for the next version — not yet on AppSource.
 
+### Added
+
+- **A warning when only the first document will print.** Validation, the Layout Studio preview and Check Layout say which `data-each` to add. Printing and publishing are not blocked.
+- **One font for the whole document.** Write `<template style="font-family: Source Serif 4">` and the body, headers, footers and positioned regions print in that font. An element with its own font keeps it. Only `font-family` can be set on `<template>`.
+- **The template checker warns about two things that do not print.** `LF-TABLETEXT`: text directly inside a `table` or `tr`, outside a cell. `LF-INLINESTYLE`: alignment, padding, background, border or margin on `span`, `strong` or `em`; put those on a `p`. Existing layouts may show the new warnings. Neither warning changes the output or stops a print or a publish.
+- **A lone block `width` now gets a warning.** A percentage `width` on a table, `div` or `section` only works when a neighboring block declares one too. Validation now says so (`LF-WIDTH`).
+- **Layout Studio has a Check Layout action and shows warnings after a successful Regenerate.** Check Layout lists every error and warning for the current template without running the report again.
+- **The Layout Studio preview warns when a `height="auto"` layout falls back to normal pages.**
+- **Layout Studio has a Refresh Data action.** Regenerate reuses the report data captured earlier. Refresh Data runs the report again.
+- **Render telemetry covers more.** The render events (LF0001, LF0002) now say whether the render came from a print or from design time (`renderKind`), which report action started it (`reportAction`) and how many documents the dataset holds (`documentCount`). Layout Studio previews, external API renders and failed dataset captures now log render events too. A new event, LF0018, logs each layout saved through the external API or Layout Studio. It carries no layout name.
+- **Errors raised while rendering are now reported to your telemetry.** Errors such as an unreadable barcode value or a missing image now send the Pageworks error code, the report and the layout name as event LF0002. The event never contains data from the document.
+- **License checks now send telemetry to the publisher, refused prints included.** Each check reports whether it was allowed or refused, why, and whether it came from a print, a Layout Studio preview or the external API. It carries your tenant ID and environment name, and no company name, license key or document data. Every telemetry event now also says whether it came from Microsoft-hosted infrastructure. License decisions and report output do not change.
+
+### Changed
+
+- **Numbers and dates now follow the report's Format Region. This can change existing output.** For example, a number format that printed `1,137.50` now prints `1.137,50` on a German region. Each document of a print run uses its own region. A US region prints numbers as before.
+  - Totals, `data-if` and `format=` now work with German and other local numbers.
+  - Date formats on date columns now work on every region, US included. Before, the date printed unchanged.
+  - Custom dataset fields follow the region too.
+  - Running totals without `format=` print the region's decimal separator, without a thousands separator.
+  - `<Standard Format,9>` always prints the neutral form, for example `1137.5`. Use it for values that a machine reads.
+  - The template checker warns (`LF-BARCODE-FORMAT`) when text in a barcode font has another number format.
+  - A narrow no-break space in layout text now prints as a normal space in the built-in fonts.
+  - Month and weekday names in a print run that mixes regions can still follow the last region.
+- **A table's `margin-bottom` now replaces the 8 pt gap below it.** Before, the margin was added to that gap. Layouts that already set `margin-bottom` on a table now print 8 pt less space below that table. Tables without `margin-bottom` print as before.
+- **The layout check treats a font taken from a surrounding element like the print does.** A font name that does not exist is still an error. A missing bold or italic file, or a character the font cannot print, is a warning, because that text prints in the default font.
+- **The layout check judges a paragraph's own font in the style the paragraph prints.** A bold or italic block around a paragraph whose own font has no regular file is now blocked at publish. Such a layout already failed when printed.
+- **A font can print at most 255 different characters in one document, for each of regular, bold, italic and bold italic.** A font set on a block, a table or the whole document covers more text, so a document can reach this limit and stop with an error.
+- **Top-level inline tags now share a line.** `span`, `strong`, `em` and `br` next to each other directly in the body, a header, a footer or a region print as one paragraph, as in HTML. Use `p` or `br` to stack them. Uploaded layouts may move.
+- **A lone `span`, `strong` or `em` outside a paragraph no longer keeps its own alignment, padding, background, border or margin.** Put those on a `p`. A lone `strong` or `em` there now prints bold or italic.
+- **Keep-together warnings now count blocks that hold only text.**
+- **The Validate Layout page can be found through search.**
+- **Set as Default Layout accepts only Pageworks layouts that the current company can use.**
+- **The Pageworks External Layout API permission set now works at two levels.** With Microsoft's LOGIN set and this set, a user can make the read, filter and schema calls. Creating, changing and deleting through the API pages, publishing and rendering also need Microsoft's D365 BASIC set. Read rights on report data still come from the user's own permission sets.
+
+### Fixed
+
+- **This fix can change existing output.** Inside a repeating section, `{{DataItem.Column}}` now prints the value of the current row, not the first row of the print. Where the current row or document has no value, it now prints blank. See [Which row a value comes from](/reference/template-language#which-row-a-value-comes-from).
+- **A line without its own related row now prints blank,** also on a single-invoice print.
+- **A repeating section over the document that is only in a positioned region no longer changes the page body.**
+- **`data-page-context="true"` on a table row now works,** and positioned regions follow page context too.
+- **A font set on an element now reaches everything inside it.** Layouts that set a font on the body, a header, a footer, a region, a block or a table will look different, and lines and pages may break in other places. To keep the old look, set the font on the child elements that should use it.
+- **Table rows with a background no longer show thin light lines** in some PDF viewers. A faint line can still show next to a border.
+- **Previews and API renders no longer change your data,** such as "No. Printed". Reports that run a codeunit and check its result cannot be captured.
+- **Loose text next to blocks now prints.** Existing layouts that contain such text will look different.
+- **The layout validator returns warnings when a layout has no errors.**
+- **Background colors and borders now cover the whole padded box,** and never cover text. A border on a header or footer paragraph now takes up space, so the content around it can move.
+- **Borders on headings in headers and footers, and borders and padding on headings in positioned regions, are now accepted.**
+- **Publishing no longer replaces a layout that is not a Pageworks layout, or that belongs to another company.** The external layout API returns `layoutNameInUse`.
+- **Publishing over an all-companies layout keeps it for all companies.**
+- **A table in a positioned region no longer leaves blank space for content it does not draw.**
+- **Render diagnostics no longer report problems that are not there** for content next to a table row or inside a region.
+- **A `height="auto"` page that cannot hold its content on one page now falls back to normal pages.**
+- **A kept-together block with side-by-side columns now counts the tallest column, not all columns added up.**
+- **A table without rows no longer pushes the footer down.**
+- **A QR code in a header or footer table cell is now printed.**
+- **A table in a padded column of a header or footer now starts in the right place.**
+- **A Code 128 value that is not plain ASCII now fails with a clear message.**
+
 ## 1.0.158.0 — 2026-12-09
 
 ### Changed

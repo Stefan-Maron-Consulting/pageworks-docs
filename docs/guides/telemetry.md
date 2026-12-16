@@ -21,13 +21,20 @@ already understands BC telemetry (Log Analytics, etc.) understands these events 
 
 | Event ID | Signals | Verbosity | Key custom dimensions |
 |---|---|---|---|
-| `LF0001` | A report render completed successfully. | Normal | `reportId`, `layoutName`, `durationMs`, `pageCount` |
-| `LF0002` | A report render failed. | Error | `reportId`, `layoutName`, `durationMs`, `errorCode` (catalog code from [Error & finding code catalog](/reference/error-codes)), `findingLocation` (the failing element path, tag name, or column name — never a dataset value), `findingCount` |
+| `LF0001` | A report render completed successfully. | Normal | `reportId`, `layoutName`, `durationMs`, `pageCount`, `renderKind`, `reportAction`, `documentCount` |
+| `LF0002` | A report render failed. | Error | `reportId`, `layoutName`, `durationMs`, `errorCode` (catalog code from [Error & finding code catalog](/reference/error-codes)), `findingLocation` (the failing element path, tag name, or column name — never a dataset value), `findingCount`, `renderKind`, `reportAction`, `documentCount` |
 | `LF0003` | A validation run completed (report or standalone partial). | Normal | `reportId` (0 if none), `findingCount`, `errorCount` |
 | `LF0004` | An extension registered/updated its baseline partials via `PageworksRegistry`. | Normal | `appId` (caller's app id, platform-supplied — never caller-controlled), `prefix`, `partialCount` |
 | `LF0005` | An extension registered/updated a baseline image asset via `PageworksRegistry.RegisterImage`. | Normal | `appId`, `prefix`, `imageCount` |
 | `LF0006` | An extension registered/updated a baseline font asset via `PageworksRegistry.RegisterFont`. | Normal | `appId`, `prefix`, `fontCount` |
 | `LF0009` | An extension registered/updated a baseline stylesheet via `PageworksRegistry.RegisterStyleSheet`. | Normal | `appId`, `prefix`, `styleSheetCount` |
+| `LF0018` | A layout was saved through the external API or Layout Studio. | Normal | `reportId`, `source` (`api` or `studio`), `replacedExisting` (`true` or `false`) |
+
+`renderKind` is `print` for a report print and `design` for a Layout Studio preview or an API
+render. `reportAction` is the report action, for example `Print`, `Preview` or `SaveAsPdf`.
+`documentCount` is the number of documents in the dataset. These three dimensions, the render
+events for previews, API renders and failed dataset captures, and `LF0018` apply from the
+release after 1.0.158.0.
 
 Event ID `LF0007` is retired and will not be reused. Do not build alerts or queries on it.
 

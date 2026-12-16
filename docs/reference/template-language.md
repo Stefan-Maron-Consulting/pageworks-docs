@@ -33,9 +33,10 @@ Every template starts with a single `<template>` root element:
 |---|---|---|---|
 | `page-size` | `A4`, `Letter`, or the **name** of a custom page size defined in Business Central | `A4` | A4 = 595.28×841.89 pt, Letter = 612×792 pt. See "Custom page sizes" below. |
 | `orientation` | `portrait`, `landscape` | `portrait` | swaps width/height |
-| `height` | `auto` | not set | the document renders as one page that grows with its content. The page size height is the minimum: shorter content keeps that height. The footer and `bottom` regions sit at the bottom of the grown page, and the header and top-positioned regions stay at the top. A `bottom` region adds its height plus its inset to the page, and with several the largest counts. `{{NUMPAGES}}` is 1. A page cannot be taller than 14,400 pt: if the content needs more, the document prints on normal pages as without `height`, and Pageworks sends a warning to telemetry. A template with `height="auto"` cannot contain `data-break`; validation reports an error. |
+| `height` | `auto` | not set | the document renders as one page that grows with its content. The page size height is the minimum: shorter content keeps that height. The footer and `bottom` regions sit at the bottom of the grown page, and the header and top-positioned regions stay at the top. A `bottom` region adds its height plus its inset to the page, and with several the largest counts. `{{NUMPAGES}}` is 1. A page cannot be taller than 14,400 pt: if the content needs more, the document prints on normal pages as without `height`, and Pageworks sends a warning to telemetry. From the release after 1.0.158.0, the Layout Studio preview also shows the warning `LF-AUTOHEIGHT`. A template with `height="auto"` cannot contain `data-break`; validation reports an error. |
 | `margin` | number (pt) | `56.7` (2 cm) | uniform margin on all four sides |
 | `margin-top`, `margin-right`, `margin-bottom`, `margin-left` | number (pt) | value of `margin` | per-side override |
+| `style` | `font-family` only | none | sets one font for the whole document. From the release after 1.0.158.0. |
 
 ## Custom page sizes
 
@@ -483,8 +484,8 @@ and tracking the total, not the report writer.
   additionally feeds the engine's running total for that column.
 - Declaring the same column name with `data-accumulate` more than once anywhere in one
   template is ambiguous and is rejected as `LF-ACCDUP`.
-- A `data-accumulate` cell whose bound value cannot be parsed as a culture-invariant
-  Decimal is `LF-BIND`.
+- A `data-accumulate` cell whose bound value cannot be read as a number in the document's
+  [Format Region](#numbers-and-dates-follow-the-format-region) is `LF-BIND`.
 - `{{CARRIEDFORWARD.Column}}` and `{{BROUGHTFORWARD.Column}}` resolve eagerly from the
   engine's own accumulator state at draw time — unlike `{{NUMPAGES}}`, there is no
   deferred substitution pass. Both are full-precision engine-computed Decimals, never a
@@ -502,7 +503,7 @@ and tracking the total, not the report writer.
 | Code | Fires when |
 |---|---|
 | `LF-ACCDUP` | the same column name is declared with `data-accumulate` more than once anywhere in the template |
-| `LF-BIND` | a `data-accumulate` cell's bound value cannot be parsed as a culture-invariant Decimal |
+| `LF-BIND` | a `data-accumulate` cell's bound value cannot be read as a number in the document's Format Region |
 
 ## Repeating group headers (`data-group-header`)
 
@@ -566,6 +567,8 @@ template vocabulary (block elements, bindings, `data-*` attributes, `style="..."
 - A region is drawn with its own independent cursor; it never reads or affects the
   content area's flowed-layout cursor, margins, or pagination — unaffected flowed
   content coexists on the same page as one or more regions.
+- Regions are drawn after the page body. A tool that reads the text of the PDF in stored
+  order finds region text after body text. From the release after 1.0.158.0.
 - Missing both `x`/`right` for the horizontal axis, missing both `y`/`bottom` for the
   vertical axis, supplying both alternatives for the same axis, missing `width`/`height`,
   or a non-numeric value, is `LF-UNSUP`.
@@ -667,7 +670,7 @@ an enumerated, closed set of legal values — is the same regardless of which me
 | Property | Values | Applies to |
 |---|---|---|
 | `font-size` | `<n>pt`, 6–72 | text-bearing elements |
-| `font-family` | a registered font-family name, or `Helvetica` | text-bearing elements — see "Fonts & Typography" below |
+| `font-family` | a registered font-family name | text-bearing elements — see "Fonts & Typography" below |
 | `font-weight` | `bold`, `normal` | text |
 | `font-style` | `italic`, `normal` | text |
 | `color` | `#RRGGBB` | text |
@@ -683,7 +686,7 @@ an enumerated, closed set of legal values — is the same regardless of which me
 | `padding-bottom` | `<n>pt` or bare `0`, non-negative | `<div>`, `<section>`, `<table>`, `<td>`, `<th>`, `<p>`, `<h1>`–`<h3>` — independent per-side sibling of `padding`, MUST NOT be combined with it on the same element — see "Box model" below |
 | `padding-left` | `<n>pt` or bare `0`, non-negative | `<div>`, `<section>`, `<table>`, `<td>`, `<th>`, `<p>`, `<h1>`–`<h3>` — independent per-side sibling of `padding`, MUST NOT be combined with it on the same element — see "Box model" below |
 | `margin-top` | `<n>pt` or bare `0`, non-negative | `<div>`, `<section>`, `<table>`, `<p>`, `<h1>`–`<h3>` — on a `<table>` it replaces the default 4 pt gap above the table; see "Box model" below |
-| `margin-bottom` | `<n>pt` or bare `0`, non-negative | `<div>`, `<section>`, `<table>`, `<p>`, `<h1>`–`<h3>` — see "Box model" below |
+| `margin-bottom` | `<n>pt` or bare `0`, non-negative | `<div>`, `<section>`, `<table>`, `<p>`, `<h1>`–`<h3>` — on a `<table>` it replaces the default 8 pt gap below the table; see "Box model" below |
 | `border` | `<n>pt solid #RRGGBB`, or the literal `none` | `<div>`, `<section>`, `<table>`, `<td>`, `<th>`, `<p>`, `<h1>`–`<h3>` — see "Box model" below |
 | `border-top` | `none`, `single`, `double` | `<td>`, `<th>`, `<tr>` |
 | `border-bottom` | `none`, `single`, `double` | `<td>`, `<th>`, `<tr>` |
@@ -732,6 +735,8 @@ of stacking — e.g. a VAT breakdown table beside a totals box.
 - **Strictly opt-in**: a block without a declared `width` always renders full-width alone
   on its row, exactly as before this feature existed — byte-identical output for any
   template that declares no adjacent-block `width`.
+- **A width without a neighbor does nothing**: when only one block declares a percentage
+  `width`, it renders at full width. The template checker warns with `LF-WIDTH`. From the release after 1.0.158.0.
 - **Adjacency, not wrapping**: there is no wrapping "row" element — the engine infers the
   row from consecutive siblings that each declare `width`. An HTML comment between them is
   fine; an undeclared-width sibling in between breaks the run, and every block in that
@@ -883,10 +888,13 @@ level's own** per-side padding.
 also accepted for `margin-top`, `margin-bottom`, `padding`, `padding-top`, `padding-right`,
 `padding-bottom` and `padding-left`; every other length still needs `pt`. Adds exactly the
 declared vertical gap between this element's box and the adjacent content, once per declared
-margin. A `<table>` has a default 4 pt gap above it; a declared `margin-top` **replaces** that
-gap (so `margin-top: 0` lets the table, and any row background in it, reach the top edge),
-while a table with no `margin-top` keeps the gap. A table's `margin-top` and `margin-bottom`
-also work inside a header or footer band. There is **no margin-collapsing** (deliberately unlike CSS): two
+margin. A `<table>` has a default gap of 4 pt above it and 8 pt below it. A declared
+`margin-top` or `margin-bottom` **replaces** the matching gap: `margin-top: 0` lets the
+table, and any row background in it, reach the top edge, and `margin-bottom: 0` ends the
+table at its last row. A table without the property keeps the gap. A table's `margin-top` and
+`margin-bottom` also work inside a header or footer band. Replacing the gap below a table with
+`margin-bottom` applies from the release after 1.0.158.0. Earlier releases add the margin to
+the 8 pt gap. There is **no margin-collapsing** (deliberately unlike CSS): two
 adjacent declared margins — one element's `margin-bottom` and the next's `margin-top` —
 both apply in full. Margin is an outer flow gap, **excluded** from the element's own
 `data-keep-together` height. `margin-left`/`margin-right` are always `LF-UNSUP` (see the
@@ -955,8 +963,8 @@ rejected with `LF-UNSUP` (paragraphs are top-level flow constructs; use a `<div>
 cell). Containing-block nesting — counting `table`/`div`/`section`/`td`/`th` boundaries from
 the document root — is capped at a **depth of 8**; exceeding it is `LF-NESTDEPTH`.
 
-- **Positioned `<region>` and edge-band (`<header>`/`<footer>`) tables render at full cell
-  capability** — a table inside a `<region>`
+- **Positioned `<region>` and edge-band (`<header>`/`<footer>`) tables** — a table inside a `<region>`
+  draws no block (`<div>`, `<section>` or `<table>`) inside a cell. It
   supports `colspan`, `rowspan`, `vertical-align`, per-cell padding, and cell box-borders,
   and edge-band tables support `rowspan` — all driven by the same unified layout/draw core as
   the body flow, so identical cell content produces identical relative output in every context.
@@ -972,7 +980,7 @@ underlying value used for accumulation or comparison.
 
 | Attribute | Valid on | Values | Notes |
 |---|---|---|---|
-| `format` | any element bound to a numeric or date dataset column — a plain `{{Column}}` binding, or a `{{CARRIEDFORWARD.Column}}` / `{{BROUGHTFORWARD.Column}}` token | a BC format expression, e.g. `<Precision,2:2>` or `<Day,2>/<Month,2>/<Year4>` (escaped as `&lt;`/`&gt;` in a template) | display-only; same output in every language |
+| `format` | any element bound to a numeric or date dataset column — a plain `{{Column}}` binding, or a `{{CARRIEDFORWARD.Column}}` / `{{BROUGHTFORWARD.Column}}` token | a BC format expression, e.g. `<Precision,2:2>` or `<Day,2>/<Month,2>/<Year4>` (escaped as `&lt;`/`&gt;` in a template) | display-only; separators follow the report's Format Region, see below |
 
 ```xml
 <td data-accumulate="Amount" format="&lt;Precision,2:2&gt;">{{Amount}}</td>
@@ -986,15 +994,15 @@ raw angle brackets in a template attribute is not well-formed XML. The escapes a
 template attributes. In the Format Expression field of a Dataset Field Map line, type the
 picture as plain text with `<` and `>`.
 
-| What you want | Write in the template | Printed for 5425 |
+| What you want | Write in the template | Printed for 5425 (US region) |
 |---|---|---|
 | Two decimals | `format="&lt;Precision,2:2&gt;"` | `5425.00` |
 | Thousands separator, two decimals | `format="&lt;Precision,2:2&gt;&lt;Integer Thousand&gt;&lt;Decimals&gt;"` | `5,425.00` |
 | Literal text around the number | `format="USD &lt;Precision,2:2&gt;"` | `USD 5425.00` |
 
-**Number pictures.** The engine applies number pictures itself. The output is the same in every
-session language: `.` is always the decimal separator and `,` is always the thousands
-separator. These directives are supported. Directive names are not case-sensitive.
+**Number pictures.** The engine applies number pictures itself. The decimal and thousands
+separators come from the report's Format Region (see below). These directives are supported.
+Directive names are not case-sensitive. The examples in this section show a US region.
 
 | Directive | Effect |
 |---|---|
@@ -1004,7 +1012,7 @@ separator. These directives are supported. Directive names are not case-sensitiv
 | `<Decimals>` | Prints the decimal point and the decimal digits. A whole number prints nothing. |
 | `<Decimals,n>` | Prints a field `n` characters wide that includes the decimal point. Too few characters print `n` asterisks. |
 | `<Sign>` | Prints `-` for a negative value. |
-| `<Standard Format,0>`, `<Standard Format,1>`, `<Standard Format,9>` | `0` adds thousands separators, `1` and `9` print the plain number. Use alone or with `<Precision>`. |
+| `<Standard Format,0>`, `<Standard Format,1>`, `<Standard Format,9>` | `0` adds thousands separators, `1` prints the plain number with the region's decimal separator, and `9` prints the neutral form (`.` for decimals, no thousands separator) on every region. Use alone or with `<Precision>`. |
 
 Pictures that use `Integer`, `Decimals` or `Sign` can have literal text between the directives.
 
@@ -1044,9 +1052,47 @@ A running-total token prints its plain number. The check uses the picture text a
 covers elements with no data rows. A Dataset Field Map line with an unsupported picture is
 rejected when you save it.
 
-Date component pictures (`<Day,2>/<Month,2>/<Year4>`) are already culture-invariant (numeric
-components with literal separators, no localized month/weekday text) and are applied
-as-is.
+### Numbers and dates follow the Format Region
+
+:::note
+This applies from the release after 1.0.158.0. Earlier releases always use `.` for decimals and `,` for
+thousands, and a date picture leaves a date column unchanged.
+:::
+
+Pageworks reads and prints numbers and dates in the Format Region of the document. When one print
+run holds documents with different regions, each document uses its own. When the report sets no
+region, the region of the report run applies. A dataset without any region uses `.` for decimals
+and `,` for thousands.
+
+| Template | US region | German region |
+|---|---|---|
+| no `format` on a dataset column | as Business Central writes it | as Business Central writes it |
+| `<Precision,2:2><Integer Thousand><Decimals>` | `1,137.50` | `1.137,50` |
+| `<Precision,2:2>` | `1137.50` | `1137,50` |
+| `<Precision,2:2><Standard Format,9>` | `1137.50` | `1137.50` |
+
+`format` also works on a running total. `{{CARRIEDFORWARD.Amount}}` with a thousands picture
+prints `813.750,50` on a German region. Without `format` it prints `813750,5`: the region's
+decimal separator and no thousands separator.
+
+Totals and `data-if` read numbers the same way, so `1.137` reads as 1137 on a German region.
+
+A date picture such as `<Day,2>/<Month,2>/<Year4>` works on date columns on every region. A date
+picture that Business Central cannot read prints the date unchanged. Month and weekday names are
+an exception: in a print run that mixes regions, they can follow the last region.
+
+The exact separator character follows the culture data of the Business Central server. A Swiss
+apostrophe or a space between thousands can differ between two servers.
+
+**Values that a machine reads.** Use `<Standard Format,9>` when another system reads the printed
+value. It gives the same text on every region.
+
+**Barcode fonts.** In a barcode font, use `<Standard Format,9>`. A decimal comma can make a 1D
+barcode unreadable, and Code 39 has no comma. The template checker reports `LF-BARCODE-FORMAT`
+for other number pictures in a barcode font.
+
+**Report code that writes its own text.** A text column that holds a number with exactly three
+decimals, such as `1.137`, is ambiguous between regions. Use a typed decimal column instead.
 
 `format` applies equally to a plain `{{Column}}` binding and to
 `{{CARRIEDFORWARD.Column}}`/`{{BROUGHTFORWARD.Column}}` tokens — it is display-only in
@@ -1086,10 +1132,10 @@ that never splits label from value.
 
 ### `font-family`
 
-`font-family`'s legal values are the literal `Helvetica` plus the name of any currently
-registered font asset (tenant-uploaded via the font maintenance page, or shipped by a
+`font-family`'s legal values are the names of the currently registered font assets (tenant-uploaded via the font maintenance page, or shipped by a
 dependent extension through the public registration API — see
-[Developer reference](/reference/developer-reference)). A font-family combines with `font-weight`/`font-style`
+[Developer reference](/reference/developer-reference)). The default font, Helvetica, has no name
+you can set. A font-family combines with `font-weight`/`font-style`
 to select one of its four independently registered style variants (Regular / Bold /
 Italic / BoldItalic), mirroring the standard-14 model exactly: there is **no synthetic
 or faux bold/italic** — each variant is its own registered font asset, and a template
@@ -1100,7 +1146,7 @@ fails validation loudly (`LF-FONT-VARIANT`), naming the family and the missing v
 <p style="font-family: Corporate-Sans; font-weight: bold;">{{Header.CompanyName}}</p>
 ```
 
-A `font-family` value outside the registered set (including a misspelled `Helvetica`)
+A `font-family` value outside the registered set (including `Helvetica`)
 is `LF-FONT-UNRESOLVED` at validation time, and again at render time for a reference
 validation could not fully resolve (e.g. an asset deleted between validation and
 render). Every font-family actually reachable by the composed template is embedded
@@ -1117,6 +1163,36 @@ matching rule. `font-family` matching against that name is case-insensitive, so
 `font-family: Pageworks Code 128` in a template resolves correctly and is the
 preferred, readable form to write.
 :::
+
+### A font applies to everything inside the element
+
+:::note
+This applies from the release after 1.0.158.0. In earlier releases only inline tags take
+the font of the element around them.
+:::
+
+A `font-family` on the body, a header, a footer, a region, a `div`, a `section`, a table,
+a row or a cell applies to all text inside it, including shared Blocks placed there. An
+element with its own `font-family` keeps it. Only the font passes down. Size, bold,
+italic and color do not.
+
+To use one font for the whole document, set it on the root:
+
+```xml
+<template page-size="A4" style="font-family: Source Serif 4">
+  ...
+</template>
+```
+
+`<template>` accepts `font-family` only, and no `class`.
+
+Sometimes an inherited font cannot print a text: it has no file for that bold or italic
+style, it lacks a character, or it is a barcode font and the value cannot be encoded or
+does not fit on one line. That text then prints in the default font, and the layout check
+shows a warning where it can see the problem. A font you set on the element itself
+reports an error as before.
+
+Text that should stay in the default font must not sit inside an element with a font.
 
 ### The script scope boundary
 
@@ -1266,7 +1342,7 @@ them is supported — using any of them produces `LF-UNSUP`.
 |---|---|
 | Class selectors, `<style>` blocks, registered stylesheets | **Shipped** — see [Shared styles](/guides/styles). Not in scope here: `#id` selectors and element/type selectors (`p { ... }`) — those remain unsupported/roadmap. |
 | CSS `#id` / element-type selectors (`#header`, `p { ... }`) | No `#id` or element/type selectors exist — only class selectors (`.name`). See [Shared styles](/guides/styles). |
-| Arbitrary web fonts, `@font-face`, Google Fonts, etc. | `font-family` selects from registered font assets (tenant-uploaded or extension-registered) plus `Helvetica` — see "Fonts & Typography" above. There is no URL-based or system-font loading. |
+| Arbitrary web fonts, `@font-face`, Google Fonts, etc. | `font-family` selects from registered font assets (tenant-uploaded or extension-registered). Text with no `font-family` prints in Helvetica — see "Fonts & Typography" above. There is no URL-based or system-font loading. |
 | CSS 2-/4-value shorthand (`padding: 4pt 8pt`, `margin: 4pt 8pt`) | Not supported — use the uniform `padding: <n>pt` shorthand, or the four independent `padding-top`/`padding-right`/`padding-bottom`/`padding-left` properties (mutually exclusive with the shorthand), and vertical `margin-top`/`margin-bottom` — see "Box model" above. |
 | `margin-left` / `margin-right` (horizontal margin) | `LF-UNSUP` naming the property, even on a side-by-side row member (see "Side-by-side block flow" above) — there is no horizontal-margin semantics yet. **Deferred, not dropped**: this is planned (honoring `margin-left`/`margin-right` between row siblings) — see the [roadmap](/roadmap). |
 | `border-radius`, `box-shadow`, per-side `border-left`/`border-right`, non-`pt`/named-color/`dashed`/`dotted` `border` | Only `border: <n>pt solid #RRGGBB` (or `none`) and the legacy `border-top`/`border-bottom` rules are supported — see "Box model" and "Borders" above. Everything else is `LF-UNSUP`. |

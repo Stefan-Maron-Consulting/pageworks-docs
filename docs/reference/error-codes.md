@@ -13,11 +13,12 @@ an actionable message (Label with Comment) stating what failed AND what to do.
 | LF-PARTIAL-PARAM | Error | a Block include (`{{> name param=Value ...}}`) leaves one or more of the Block's own `{{$name}}` placeholders unmapped | the Block name + the unmapped placeholder name(s) |
 | LF-AMBIG | Error | unqualified include (or unqualified `<img>` asset name) matches >1 extension | candidates with their prefixes + how to qualify |
 | LF-CYCLE | Error | include chain contains a cycle | the full chain A→B→A |
-| LF-BIND | Error | binding references a data item/column absent from the dataset, **or** a `data-accumulate` cell's value doesn't parse as a culture-invariant Decimal, **or** a `format` expression's detected kind (Decimal vs. Date) doesn't match the column's actual type | binding text + available names / the offending value |
+| LF-BIND | Error | binding references a data item/column absent from the dataset, **or** a `data-accumulate` cell's value can't be read as a number in the document's Format Region, **or** a `format` expression's detected kind (Decimal vs. Date) doesn't match the column's actual type | binding text + available names / the offending value |
 | LF-GEOM | Error | declared column widths exceed printable width; margins exceed page; a `<region>`'s bounds fall partially/fully outside the physical page; an image's resolved dimensions exceed the printable content area | the numbers involved |
 | LF-FMT | Error | requested output format not served (Word/Excel) | supported format (PDF) + where to change |
 | LF-PREFIX | Error | RegisterSource prefix conflict | prefix + owning app |
 | LF-KEEPOV | Warning | keep-together group taller than one page (will break normally) | group location |
+| LF-WIDTH | Warning | only one block declares a percentage `width`, with no neighbor to share the row; the width has no effect. From the release after 1.0.158.0. | the element |
 | LF-INLINESTYLE | Warning | alignment, padding, background, border or margin on `<span>`, `<strong>` or `<em>`; it does not print. Put it on a `<p>`. From the release after 1.0.158.0. | the style property and the element |
 | LF-DOCREPEAT | Warning | the report prints several documents at once (for example several posted invoices) and the page body has no `data-each` over the data item that holds one document, so only the first document prints. Add `data-each="<data item>"` to an element in the body. It never stops a print or a publish. From the release after 1.0.158.0. | the name of the data item to repeat over |
 | LF-TABLETEXT | Warning | text directly inside a `<table>` or `<tr>`, outside a cell; it does not print. From the release after 1.0.158.0. | the first characters of the text, the element and its `data-each` value if any |
@@ -42,7 +43,7 @@ an actionable message (Label with Comment) stating what failed AND what to do.
 | Code | Severity | Condition | Message must include |
 |---|---|---|---|
 | LF-FONT-VARIANT | Error | a template combines `font-family` with a `font-weight`/`font-style` for which no matching style variant (Regular/Bold/Italic/BoldItalic) is registered for that family | the family + the missing variant |
-| LF-FONT-UNRESOLVED | Error | a `font-family` value is outside the registered set (including a misspelled `Helvetica`) — raised at validation, and again at render time if a reference validation couldn't fully resolve (e.g. an asset deleted between validation and render) | the requested family name |
+| LF-FONT-UNRESOLVED | Error | a `font-family` value is outside the registered set (including `Helvetica`) — raised at validation, and again at render time if a reference validation couldn't fully resolve (e.g. an asset deleted between validation and render) | the requested family name |
 | LF-FONT-CFF | Error | a registered font asset embeds CFF/PostScript outlines (an `OTTO`-flavored OTF) rather than TrueType `glyf` outlines — the engine embeds glyf-outline fonts only | the asset name + style variant |
 | LF-FONT-CORRUPT | Error | a font asset's container isn't a recognized TTF/OTF sfnt, or is missing required glyf/loca or CFF outline tables and can't be parsed | the asset name + style variant |
 | LF-FONT-NOCMAP | Error | a font asset has no usable Unicode cmap subtable ((3,1)/(0,x)/(3,0)) — the engine can't map codepoints to glyphs without one | the asset name + style variant |
@@ -52,6 +53,10 @@ an actionable message (Label with Comment) stating what failed AND what to do.
 | LF-SCRIPT-COMPLEX | Error | text styled with a **custom** `font-family` (not the default Helvetica path) contains a complex-shaping script — Arabic, Hebrew, or an Indic script | the offending text/location |
 | LF-SCRIPT-CJK | Error | text styled with a custom `font-family` contains CJK — ideographs, kana, or hangul. Custom fonts cannot show CJK text, and the default font prints it as `?` | the offending text/location |
 | LF-SCRIPT-UNCLASSIFIED | Error | text styled with a custom `font-family` contains a script not yet classified into the in-scope/out-of-scope lists | the offending text/location |
+
+`LF-FONT-VARIANT` and the three `LF-SCRIPT-*` codes are errors for a font set on the element
+itself. When the element takes the font from a surrounding element, the layout check reports
+a warning, and the text prints in the default font. From the release after 1.0.158.0.
 
 These do not apply to text with no font set. That text prints in Helvetica, or in the bundled
 Source Sans 3 for characters Helvetica cannot show. Characters neither font has print as `?`
@@ -64,6 +69,7 @@ section for the full in-scope/out-of-scope script table and the two asset limits
 | Code | Severity | Condition | Message must include |
 |---|---|---|---|
 | LF-BARCODE-ENCODE | Error | a run is bound to a font asset coupled to a barcode symbology (`Interpreter <> None`) and the raw value fails that symbology's `Encode` — invalid charset, wrong length, or bad check digit — at render time | the font family + symbology + the underlying encode failure text |
+| LF-BARCODE-FORMAT | Warning | text in a barcode font has a number picture other than `<Standard Format,9>`. A decimal comma can make the barcode unreadable. From the release after 1.0.158.0. | the element, the font family and the picture |
 
 See the [Barcodes guide](/guides/barcodes) for how render-time auto-encode works. This is distinct
 from an error raised by calling `Symbology.Encode(...)` yourself in a report/dataset column (the

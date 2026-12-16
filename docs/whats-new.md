@@ -6,6 +6,40 @@ learn more. For the complete, terse technical change record, see the
 
 ## This release
 
+### Numbers and dates follow your Format Region
+
+Numbers and dates now print and read the way the report's Format Region writes them. A German
+document prints `1.137,50` where earlier releases printed `1,137.50`. **Check your layouts if
+you use a region other than US**, because output can change.
+
+→ [Numbers and dates](/reference/template-language#numbers-and-dates-follow-the-format-region)
+
+### One font for a whole document
+
+A font set on an element now applies to everything inside it, and you can set one font on
+`<template>` for the whole document. Layouts that set a font on a block or table will look
+different.
+
+→ [A font applies to everything inside the element](/reference/template-language#a-font-applies-to-everything-inside-the-element)
+
+### Each document in a print run shows its own values
+
+Repeated sections now print the values of their own row. Pageworks also warns you when a layout
+prints only the first of several documents.
+
+→ [Which row a value comes from](/reference/template-language#which-row-a-value-comes-from)
+
+### Check a layout in Layout Studio
+
+**Check Layout** lists every error and warning, **Refresh Data** runs the report again, and a
+successful Regenerate shows warnings.
+
+→ [Validation workflow](/getting-started/onboarding)
+
+## Earlier releases
+
+### Highlights of 1.0.158
+
 ### Faster rendering for layouts with many data bindings
 
 Pageworks now reads each dataset value once per document, instead of searching the dataset
@@ -31,8 +65,6 @@ draw. The warning names the character, its code, the font and style, and where i
 It covers text in a chosen font and default text. It never blocks publishing.
 
 → [Fonts guide](/guides/fonts)
-
-## Earlier releases
 
 ### Highlights of 1.0.142 and 1.0.150
 

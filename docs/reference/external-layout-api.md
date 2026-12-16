@@ -142,6 +142,9 @@ needed.
 
 Returns the rendered document as base64 text (PDF).
 
+An API render takes its number and date format from the region of the report run behind it,
+else the default format. From the release after 1.0.158.0.
+
 Failure codes: `reportNotFound`, `invalidFilter`, `templateParseError`,
 `missingAssetReference`, `reportNotCapturable`, `notLicensed`.
 
@@ -198,7 +201,7 @@ Confirmed diagnostic codes and what triggers them:
 
 | Code | Fires when |
 |---|---|
-| `contentOutsidePageMargin` | Any content's box extends past the page margin on any side. |
+| `contentOutsidePageMargin` | Content outside a `<region>` extends past the page margin on any side. From the release after 1.0.158.0, content inside a `<region>` is not reported. |
 | `rowContentOverflow` | Content inside a table row extends past that row's own edge (e.g. an image wider than its column). |
 
 :::caution[`unresolvedBinding` is not a soft diagnostic]
@@ -302,7 +305,17 @@ Re-publishing the same name against the **same** report updates it in place. The
 per report, not global.
 
 Failure codes: `reportNotFound`, `templateParseError`, `missingAssetReference`,
-`notLicensed`.
+`notLicensed`, `layoutNameInUse`.
+
+:::note
+This applies from the release after 1.0.158.0.
+:::
+
+`publishLayout` replaces only a Pageworks layout. If the name belongs to a layout that is not a
+Pageworks layout, such as a Word or RDLC layout, or to another company, it returns
+`layoutNameInUse` and leaves that layout as it was. Replacing a layout that is available in all
+companies keeps it available in all companies, so a user who can publish can change a layout
+that another company prints with.
 
 :::note
 This applies from the release after 1.0.158.0.
